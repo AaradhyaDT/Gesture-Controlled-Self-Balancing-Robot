@@ -12,8 +12,8 @@
 
   "camera": {
     "index": 0,
-    "width": 480,
-    "height": 600,
+    "width": 1050,
+    "height": 1680,
     "fps": 30
   },
 

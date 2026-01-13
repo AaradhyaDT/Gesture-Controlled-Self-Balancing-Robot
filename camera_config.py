@@ -5,7 +5,7 @@ with open("config.json") as f:
     CONFIG = json.load(f)
 
 WINDOW_NAME = "Hand Debug"
-ASPECT_RATIO = 16 / 10
+ASPECT_RATIO = 16 / 12
 
 _last_size = None
 
@@ -17,7 +17,7 @@ def init_camera():
 
     cv2.namedWindow(WINDOW_NAME, cv2.WINDOW_NORMAL)
 
-    # Initial window size (16:10)
+    # Initial window size (16:12)
     cv2.resizeWindow(
         WINDOW_NAME,
         CONFIG["camera"]["width"],
@@ -25,6 +25,7 @@ def init_camera():
     )
 
     return cap
+
 
 def enforce_aspect_ratio():
     """

@@ -9,7 +9,7 @@ def draw_dashboard(frame, data: dict):
     
     # Font settings (scale with frame height)
     font = cv2.FONT_HERSHEY_SIMPLEX
-    font_scale = max(0.4, height / 720 * 0.6)  # larger for bigger frames
+    font_scale = max(.8, height / 800 * .8)  # larger for bigger frames
     thickness = 2
     line_spacing = int(height * 0.05)  # 5% of frame height between lines
     

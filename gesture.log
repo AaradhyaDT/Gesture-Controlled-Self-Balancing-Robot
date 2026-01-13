@@ -1,922 +1,266 @@
-2025-12-27 19:01:47,356 | ERROR | Serial connection failed
-2025-12-27 19:01:47,680 | INFO | System started
-2025-12-27 19:01:49,024 | INFO | Command sent: 0
-2025-12-27 19:01:49,354 | INFO | Command sent: F
-2025-12-27 19:01:53,776 | INFO | Command sent: 0
-2025-12-27 19:01:54,304 | INFO | Command sent: F
-2025-12-27 19:01:55,326 | INFO | Command sent: 0
-2025-12-27 19:01:57,569 | INFO | System stopped
-2025-12-27 19:27:37,153 | ERROR | Serial connection failed
-2025-12-27 19:27:37,483 | INFO | System started
-2025-12-27 19:27:38,162 | INFO | Command sent: 0
-2025-12-27 19:27:39,633 | INFO | Command sent: F
-2025-12-27 19:27:48,507 | INFO | System stopped
-2025-12-27 19:29:54,304 | ERROR | Serial connection failed
-2025-12-27 19:29:54,620 | INFO | System started
-2025-12-27 19:29:56,145 | INFO | Command sent: 0
-2025-12-27 19:29:59,974 | INFO | Command sent: F
-2025-12-27 19:30:02,103 | INFO | Command sent: 0
-2025-12-27 19:30:04,623 | INFO | System stopped
-2025-12-27 19:31:30,781 | ERROR | Serial connection failed
-2025-12-27 19:31:31,086 | INFO | System started
-2025-12-27 19:31:36,142 | ERROR | Serial connection failed
-2025-12-27 19:31:36,376 | INFO | System started
-2025-12-27 19:32:01,876 | ERROR | Serial connection failed
-2025-12-27 19:32:02,106 | INFO | System started
-2025-12-27 19:32:18,809 | ERROR | Serial connection failed
-2025-12-27 19:32:19,064 | INFO | System started
-2025-12-27 19:32:19,515 | INFO | Command sent: 0
-2025-12-27 19:32:20,413 | INFO | Command sent: F
-2025-12-27 19:32:22,980 | INFO | Command sent: B
-2025-12-27 19:32:23,551 | INFO | Command sent: F
-2025-12-27 19:32:25,054 | INFO | Command sent: 0
-2025-12-27 19:32:26,064 | INFO | Command sent: B
-2025-12-27 19:32:26,396 | INFO | Command sent: F
-2025-12-27 19:32:27,852 | INFO | Command sent: 0
-2025-12-27 19:32:38,803 | INFO | System stopped
-2025-12-27 19:33:56,551 | ERROR | Serial connection failed
-2025-12-27 19:33:56,878 | INFO | System started
-2025-12-27 19:34:06,847 | INFO | System stopped
-2025-12-27 19:34:50,519 | ERROR | Serial connection failed
-2025-12-27 19:34:50,864 | INFO | System started
-2025-12-27 19:35:01,060 | INFO | Command sent: F
-2025-12-27 19:35:02,324 | INFO | Command sent: 0
-2025-12-27 19:35:03,588 | INFO | Command sent: F
-2025-12-27 19:35:05,728 | INFO | Command sent: B
-2025-12-27 19:35:06,229 | INFO | Command sent: F
-2025-12-27 19:35:10,807 | INFO | Command sent: B
-2025-12-27 19:35:11,197 | INFO | Command sent: 0
-2025-12-27 19:35:11,855 | INFO | Command sent: L
-2025-12-27 19:35:12,341 | INFO | Command sent: 0
-2025-12-27 19:35:12,867 | INFO | Command sent: F
-2025-12-27 19:35:13,491 | INFO | Command sent: 0
-2025-12-27 19:35:13,757 | INFO | Command sent: R
-2025-12-27 19:35:14,067 | INFO | Command sent: L
-2025-12-27 19:35:15,631 | INFO | Command sent: 0
-2025-12-27 19:35:15,982 | INFO | Command sent: F
-2025-12-27 19:35:16,301 | INFO | Command sent: 0
-2025-12-27 19:35:18,916 | INFO | System stopped
-2025-12-27 19:36:30,936 | ERROR | Serial connection failed
-2025-12-27 19:36:31,295 | INFO | System started
-2025-12-27 19:36:40,181 | INFO | System stopped
-2025-12-27 19:36:58,081 | ERROR | Serial connection failed
-2025-12-27 19:36:58,342 | INFO | System started
-2025-12-27 19:37:09,324 | INFO | Command sent: 0
-2025-12-27 19:37:09,570 | INFO | Command sent: F
-2025-12-27 19:37:10,721 | INFO | Command sent: 0
-2025-12-27 19:37:11,510 | INFO | Command sent: F
-2025-12-27 19:37:13,748 | INFO | System stopped
-2025-12-27 19:38:28,465 | ERROR | Serial connection failed
-2025-12-27 19:38:28,801 | INFO | System started
-2025-12-27 19:38:29,929 | INFO | Command sent: B
-2025-12-27 19:38:30,270 | INFO | Command sent: F
-2025-12-27 19:38:33,607 | INFO | Command sent: 0
-2025-12-27 19:38:35,080 | INFO | Command sent: F
-2025-12-27 19:38:43,738 | INFO | System stopped
-2025-12-27 19:39:45,269 | ERROR | Serial connection failed
-2025-12-27 19:39:45,588 | INFO | System started
-2025-12-27 19:40:29,066 | ERROR | Serial connection failed
-2025-12-27 19:40:29,386 | INFO | System started
-2025-12-27 19:45:06,465 | ERROR | Serial connection failed
-2025-12-27 19:45:06,824 | INFO | System started
-2025-12-27 19:45:08,487 | INFO | Command sent: F
-2025-12-27 19:45:17,287 | INFO | Command sent: 0
-2025-12-27 19:45:17,603 | INFO | Command sent: F
-2025-12-27 19:45:19,847 | INFO | System stopped
-2025-12-27 19:45:35,872 | ERROR | Serial connection failed
-2025-12-27 19:45:36,151 | INFO | System started
-2025-12-27 19:45:38,474 | INFO | System stopped
-2025-12-27 19:45:47,596 | ERROR | Serial connection failed
-2025-12-27 19:45:47,863 | INFO | System started
-2025-12-27 19:45:48,808 | INFO | Command sent: B
-2025-12-27 19:45:49,173 | INFO | Command sent: F
-2025-12-27 19:45:50,008 | INFO | Command sent: 0
-2025-12-27 19:45:50,491 | INFO | Command sent: F
-2025-12-27 19:45:52,008 | INFO | System stopped
-2025-12-27 19:45:58,213 | ERROR | Serial connection failed
-2025-12-27 19:45:58,502 | INFO | System started
-2025-12-27 19:45:59,468 | INFO | Command sent: B
-2025-12-27 19:45:59,837 | INFO | Command sent: F
-2025-12-27 19:46:01,304 | INFO | System stopped
-2025-12-27 19:46:05,223 | ERROR | Serial connection failed
-2025-12-27 19:46:05,498 | INFO | System started
-2025-12-27 19:46:06,197 | INFO | Command sent: B
-2025-12-27 19:46:06,614 | INFO | Command sent: F
-2025-12-27 19:46:09,400 | INFO | System stopped
-2025-12-27 19:46:15,343 | ERROR | Serial connection failed
-2025-12-27 19:46:15,615 | INFO | System started
-2025-12-27 19:46:16,295 | INFO | Command sent: 0
-2025-12-27 19:46:16,734 | INFO | Command sent: F
-2025-12-27 19:46:18,759 | INFO | System stopped
-2025-12-27 19:46:22,404 | ERROR | Serial connection failed
-2025-12-27 19:46:22,852 | INFO | System started
-2025-12-27 19:46:23,694 | INFO | Command sent: 0
-2025-12-27 19:46:24,010 | INFO | Command sent: F
-2025-12-27 19:46:28,828 | INFO | System stopped
-2025-12-27 19:46:35,394 | ERROR | Serial connection failed
-2025-12-27 19:46:35,687 | INFO | System started
-2025-12-27 19:46:36,586 | INFO | Command sent: 0
-2025-12-27 19:46:36,868 | INFO | Command sent: F
-2025-12-27 19:46:39,784 | INFO | System stopped
-2025-12-27 19:46:47,254 | ERROR | Serial connection failed
-2025-12-27 19:46:47,530 | INFO | System started
-2025-12-27 19:47:10,935 | ERROR | Serial connection failed
-2025-12-27 19:47:11,202 | INFO | System started
-2025-12-27 19:47:11,616 | INFO | Command sent: 0
-2025-12-27 19:47:11,921 | INFO | Command sent: F
-2025-12-27 19:47:13,561 | INFO | System stopped
-2025-12-27 19:47:19,981 | ERROR | Serial connection failed
-2025-12-27 19:47:20,270 | INFO | System started
-2025-12-27 19:47:21,364 | INFO | Command sent: 0
-2025-12-27 19:47:23,130 | INFO | System stopped
-2025-12-27 19:47:25,630 | ERROR | Serial connection failed
-2025-12-27 19:47:26,071 | INFO | System started
-2025-12-27 19:47:26,502 | INFO | Command sent: F
-2025-12-27 19:47:28,266 | INFO | System stopped
-2025-12-27 19:47:48,367 | ERROR | Serial connection failed
-2025-12-27 19:47:48,643 | INFO | System started
-2025-12-27 19:47:49,704 | INFO | Command sent: 0
-2025-12-27 19:47:50,104 | INFO | Command sent: F
-2025-12-27 19:47:51,258 | INFO | System stopped
-2025-12-27 19:48:12,971 | ERROR | Serial connection failed
-2025-12-27 19:48:13,262 | INFO | System started
-2025-12-27 19:48:14,204 | INFO | Command sent: 0
-2025-12-27 19:48:14,570 | INFO | Command sent: F
-2025-12-27 19:48:17,954 | INFO | System stopped
-2025-12-27 19:49:02,285 | ERROR | Serial connection failed
-2025-12-27 19:49:02,632 | INFO | System started
-2025-12-27 19:49:03,942 | INFO | Command sent: F
-2025-12-27 19:49:10,903 | INFO | System stopped
-2025-12-27 20:15:37,379 | ERROR | Serial connection failed
-2025-12-27 20:15:37,746 | INFO | System started
-2025-12-27 20:15:39,380 | INFO | Command sent: F
-2025-12-27 20:15:40,551 | INFO | Command sent: 0
-2025-12-27 20:15:41,305 | INFO | Command sent: F
-2025-12-27 20:15:41,633 | INFO | Command sent: 0
-2025-12-27 20:15:42,509 | INFO | Command sent: B
-2025-12-27 20:15:43,068 | INFO | Command sent: F
-2025-12-27 20:15:44,576 | INFO | Command sent: B
-2025-12-27 20:15:47,171 | INFO | Command sent: 0
-2025-12-27 20:15:47,634 | INFO | Command sent: L
-2025-12-27 20:15:47,919 | INFO | Command sent: R
-2025-12-27 20:15:49,257 | INFO | Command sent: 0
-2025-12-27 20:15:51,582 | INFO | Command sent: F
-2025-12-27 20:15:52,683 | INFO | Command sent: 0
-2025-12-27 20:15:52,959 | INFO | Command sent: F
-2025-12-27 20:15:53,647 | INFO | Command sent: 0
-2025-12-27 20:15:53,971 | INFO | Command sent: F
-2025-12-27 20:15:55,069 | INFO | Command sent: 0
-2025-12-27 20:15:55,348 | INFO | Command sent: F
-2025-12-27 20:16:02,535 | INFO | Command sent: 0
-2025-12-27 20:16:04,390 | INFO | Command sent: F
-2025-12-27 20:16:13,202 | INFO | Command sent: 0
-2025-12-27 20:16:13,875 | INFO | Command sent: F
-2025-12-27 20:16:19,955 | INFO | Command sent: 0
-2025-12-27 20:16:23,830 | INFO | Command sent: F
-2025-12-27 20:16:24,099 | INFO | Command sent: 0
-2025-12-27 20:16:24,353 | INFO | Command sent: F
-2025-12-27 20:16:27,367 | INFO | Command sent: 0
-2025-12-27 20:16:27,995 | INFO | Command sent: B
-2025-12-27 20:16:28,493 | INFO | Command sent: L
-2025-12-27 20:16:28,806 | INFO | Command sent: 0
-2025-12-27 20:16:29,166 | INFO | Command sent: F
-2025-12-27 20:16:32,336 | INFO | System stopped
-2025-12-27 20:57:12,384 | ERROR | Serial connection failed
-2025-12-27 20:57:12,772 | INFO | System started
-2025-12-27 20:57:14,622 | INFO | Command sent: 0
-2025-12-27 20:57:14,925 | INFO | Command sent: B
-2025-12-27 20:57:15,520 | INFO | Command sent: F
-2025-12-27 20:57:15,960 | INFO | Command sent: 0
-2025-12-27 20:57:16,288 | INFO | Command sent: R
-2025-12-27 20:57:16,630 | INFO | Command sent: L
-2025-12-27 20:57:16,923 | INFO | Command sent: 0
-2025-12-27 20:57:17,271 | INFO | Command sent: B
-2025-12-27 20:57:18,033 | INFO | Command sent: 0
-2025-12-27 20:57:18,445 | INFO | Command sent: L
-2025-12-27 20:57:19,409 | INFO | Command sent: R
-2025-12-27 20:57:19,882 | INFO | Command sent: L
-2025-12-27 20:57:20,385 | INFO | Command sent: F
-2025-12-27 20:57:20,725 | INFO | Command sent: 0
-2025-12-27 20:57:22,571 | INFO | Command sent: F
-2025-12-27 20:57:24,307 | INFO | Command sent: 0
-2025-12-27 20:57:27,356 | INFO | Command sent: B
-2025-12-27 20:57:27,986 | INFO | Command sent: F
-2025-12-27 20:57:28,718 | INFO | Command sent: R
-2025-12-27 20:57:34,815 | INFO | System stopped
-2025-12-27 21:02:57,362 | ERROR | Serial connection failed
-2025-12-27 21:02:57,776 | INFO | System started
-2025-12-27 21:03:06,449 | INFO | Command sent: F
-2025-12-27 21:03:12,222 | INFO | System stopped
-2025-12-27 21:03:13,020 | ERROR | Serial connection failed
-2025-12-27 21:03:13,286 | INFO | System started
-2025-12-27 21:03:14,830 | INFO | System stopped
-2025-12-27 21:03:15,728 | ERROR | Serial connection failed
-2025-12-27 21:03:15,993 | INFO | System started
-2025-12-27 21:03:16,777 | INFO | System stopped
-2025-12-27 21:03:17,626 | ERROR | Serial connection failed
-2025-12-27 21:03:17,893 | INFO | System started
-2025-12-27 21:03:18,779 | INFO | System stopped
-2025-12-27 21:03:50,662 | ERROR | Serial connection failed
-2025-12-27 21:03:50,997 | INFO | System started
-2025-12-27 21:03:51,451 | INFO | Command sent: 0
-2025-12-27 21:03:51,850 | INFO | Command sent: F
-2025-12-27 21:03:54,605 | INFO | Command sent: 0
-2025-12-27 21:03:55,358 | INFO | Command sent: F
-2025-12-27 21:03:57,347 | INFO | Command sent: 0
-2025-12-27 21:03:57,694 | INFO | Command sent: R
-2025-12-27 21:03:58,065 | INFO | Command sent: L
-2025-12-27 21:03:58,492 | INFO | Command sent: 0
-2025-12-27 21:04:00,557 | INFO | Command sent: L
-2025-12-27 21:04:01,735 | INFO | Command sent: R
-2025-12-27 21:04:02,023 | INFO | Command sent: L
-2025-12-27 21:04:02,603 | INFO | Command sent: R
-2025-12-27 21:04:02,981 | INFO | Command sent: 0
-2025-12-27 21:04:03,942 | INFO | Command sent: F
-2025-12-27 21:04:04,781 | INFO | Command sent: B
-2025-12-27 21:04:05,155 | INFO | Command sent: F
-2025-12-27 21:04:05,868 | INFO | Command sent: L
-2025-12-27 21:04:11,745 | INFO | Command sent: F
-2025-12-27 21:04:15,578 | INFO | Command sent: 0
-2025-12-27 21:04:15,894 | INFO | Command sent: F
-2025-12-27 21:04:17,808 | INFO | Command sent: 0
-2025-12-27 21:04:21,842 | INFO | Command sent: F
-2025-12-27 21:04:27,764 | INFO | System stopped
-2025-12-27 21:04:39,513 | ERROR | Serial connection failed
-2025-12-27 21:04:39,772 | INFO | System started
-2025-12-27 21:04:44,489 | INFO | Command sent: 0
-2025-12-27 21:04:44,761 | INFO | Command sent: F
-2025-12-27 21:04:47,243 | INFO | Command sent: 0
-2025-12-27 21:04:47,972 | INFO | Command sent: R
-2025-12-27 21:04:48,445 | INFO | Command sent: L
-2025-12-27 21:04:48,762 | INFO | Command sent: 0
-2025-12-27 21:04:49,172 | INFO | Command sent: B
-2025-12-27 21:04:49,715 | INFO | Command sent: 0
-2025-12-27 21:04:50,029 | INFO | Command sent: L
-2025-12-27 21:04:50,705 | INFO | Command sent: R
-2025-12-27 21:04:51,908 | INFO | Command sent: 0
-2025-12-27 21:04:53,350 | INFO | Command sent: R
-2025-12-27 21:04:59,791 | INFO | Command sent: F
-2025-12-27 21:05:15,959 | INFO | Command sent: 0
-2025-12-27 21:05:16,490 | INFO | Command sent: R
-2025-12-27 21:05:16,891 | INFO | Command sent: L
-2025-12-27 21:05:17,294 | INFO | Command sent: 0
-2025-12-27 21:05:17,646 | INFO | Command sent: B
-2025-12-27 21:05:17,914 | INFO | Command sent: 0
-2025-12-27 21:05:18,494 | INFO | Command sent: R
-2025-12-27 21:05:18,890 | INFO | Command sent: 0
-2025-12-27 21:05:19,430 | INFO | Command sent: R
-2025-12-27 21:05:22,271 | INFO | Command sent: L
-2025-12-27 21:07:03,775 | INFO | System stopped
-2025-12-27 21:22:05,717 | ERROR | Serial connection failed
-2025-12-27 21:22:06,050 | INFO | System started
-2025-12-27 21:22:08,301 | INFO | Command sent: O
-2025-12-27 21:22:16,055 | INFO | Command sent: F
-2025-12-27 21:22:19,887 | INFO | Command sent: O
-2025-12-27 21:22:23,131 | INFO | Command sent: F
-2025-12-27 21:22:23,480 | INFO | Command sent: O
-2025-12-27 21:22:23,910 | INFO | Command sent: R
-2025-12-27 21:22:24,470 | INFO | Command sent: S
-2025-12-27 21:22:24,859 | INFO | Command sent: B
-2025-12-27 21:22:25,284 | INFO | Command sent: S
-2025-12-27 21:22:25,540 | INFO | Command sent: L
-2025-12-27 21:22:26,018 | INFO | Command sent: R
-2025-12-27 21:22:26,624 | INFO | Command sent: F
-2025-12-27 21:22:27,737 | INFO | System stopped
-2025-12-31 08:48:09,928 | ERROR | Serial connection failed
-2025-12-31 08:48:10,317 | INFO | System started
-2025-12-31 08:48:15,477 | INFO | Command sent: O
-2025-12-31 08:48:15,959 | INFO | Command sent: F
-2025-12-31 08:48:16,611 | INFO | Command sent: O
-2025-12-31 08:48:17,883 | INFO | Command sent: B
-2025-12-31 08:48:18,328 | INFO | Command sent: S
-2025-12-31 08:48:18,625 | INFO | Command sent: L
-2025-12-31 08:48:19,386 | INFO | Command sent: F
-2025-12-31 08:48:25,385 | INFO | Command sent: O
-2025-12-31 08:48:27,137 | INFO | Command sent: R
-2025-12-31 08:48:27,966 | INFO | Command sent: L
-2025-12-31 08:48:28,913 | INFO | Command sent: S
-2025-12-31 08:48:30,391 | INFO | Command sent: L
-2025-12-31 08:48:31,399 | INFO | Command sent: S
-2025-12-31 08:48:32,720 | INFO | Command sent: L
-2025-12-31 08:48:33,595 | INFO | Command sent: S
-2025-12-31 08:48:36,266 | INFO | System stopped
-2025-12-31 08:50:37,124 | ERROR | Serial connection failed
-2025-12-31 08:50:37,454 | INFO | System started
-2025-12-31 08:50:39,116 | INFO | Command sent: B | Speed: 0
-2025-12-31 08:50:39,579 | INFO | Command sent: F | Speed: 250
-2025-12-31 08:50:41,518 | INFO | System stopped
-2025-12-31 08:51:18,953 | ERROR | Serial connection failed
-2025-12-31 08:51:19,262 | INFO | System started
-2025-12-31 08:51:19,727 | INFO | Command sent: L | Speed: 100
-2025-12-31 08:51:20,805 | INFO | Command sent: F | Speed: 250
-2025-12-31 08:51:23,061 | INFO | System stopped
-2025-12-31 08:51:40,731 | ERROR | Serial connection failed
-2025-12-31 08:51:40,991 | INFO | System started
-2025-12-31 08:51:42,074 | INFO | Command sent: O | Speed: 200
-2025-12-31 08:51:42,407 | INFO | Command sent: F | Speed: 250
-2025-12-31 08:51:43,049 | INFO | Command sent: B | Speed: 0
-2025-12-31 08:51:43,707 | INFO | System stopped
-2025-12-31 08:52:03,540 | ERROR | Serial connection failed
-2025-12-31 08:52:03,826 | INFO | System started
-2025-12-31 08:52:05,334 | INFO | Command sent: L | Speed: 100
-2025-12-31 08:52:05,820 | INFO | Command sent: F | Speed: 250
-2025-12-31 08:52:06,911 | INFO | Command sent: O | Speed: 200
-2025-12-31 08:52:07,837 | INFO | System stopped
-2025-12-31 08:52:21,829 | ERROR | Serial connection failed
-2025-12-31 08:52:22,101 | INFO | System started
-2025-12-31 08:52:22,929 | INFO | Command sent: B | Speed: 0
-2025-12-31 08:52:23,288 | INFO | Command sent: F | Speed: 250
-2025-12-31 08:52:24,432 | INFO | System stopped
-2025-12-31 08:52:34,671 | ERROR | Serial connection failed
-2025-12-31 08:52:34,960 | INFO | System started
-2025-12-31 08:52:35,355 | INFO | Command sent: F | Speed: 250
-2025-12-31 08:52:36,421 | INFO | Command sent: O | Speed: 200
-2025-12-31 08:52:37,288 | INFO | System stopped
-2025-12-31 08:52:46,674 | ERROR | Serial connection failed
-2025-12-31 08:52:46,948 | INFO | System started
-2025-12-31 08:52:47,355 | INFO | Command sent: X | Speed: 50
-2025-12-31 08:52:48,272 | INFO | Command sent: F | Speed: 250
-2025-12-31 08:52:48,929 | INFO | Command sent: R | Speed: 150
-2025-12-31 08:52:49,664 | INFO | Command sent: B | Speed: 0
-2025-12-31 08:52:50,175 | INFO | Command sent: F | Speed: 250
-2025-12-31 08:52:51,385 | INFO | Command sent: O | Speed: 200
-2025-12-31 08:52:51,933 | INFO | Command sent: R | Speed: 150
-2025-12-31 08:52:52,270 | INFO | Command sent: L | Speed: 100
-2025-12-31 08:52:52,849 | INFO | Command sent: B | Speed: 0
-2025-12-31 08:52:53,692 | INFO | Command sent: F | Speed: 250
-2025-12-31 08:52:58,932 | INFO | Command sent: O | Speed: 200
-2025-12-31 08:53:00,786 | INFO | Command sent: B | Speed: 0
-2025-12-31 08:53:02,480 | INFO | Command sent: X | Speed: 50
-2025-12-31 08:53:04,564 | INFO | Command sent: B | Speed: 0
-2025-12-31 08:53:05,361 | INFO | Command sent: X | Speed: 50
-2025-12-31 08:53:09,196 | INFO | Command sent: R | Speed: 150
-2025-12-31 08:53:09,886 | INFO | Command sent: F | Speed: 250
-2025-12-31 08:53:10,900 | INFO | Command sent: O | Speed: 200
-2025-12-31 08:53:11,589 | INFO | Command sent: F | Speed: 250
-2025-12-31 08:53:12,129 | INFO | Command sent: O | Speed: 200
-2025-12-31 08:53:12,833 | INFO | Command sent: R | Speed: 150
-2025-12-31 08:53:15,246 | INFO | System stopped
-2025-12-31 08:54:13,550 | ERROR | Serial connection failed
-2025-12-31 08:54:13,874 | INFO | System started
-2025-12-31 08:54:15,119 | INFO | Command sent: B | Speed: 0
-2025-12-31 08:54:15,503 | INFO | Command sent: F | Speed: 0
-2025-12-31 08:54:18,404 | INFO | Command sent: O | Speed: 250
-2025-12-31 08:54:19,278 | INFO | Command sent: R | Speed: 250
-2025-12-31 08:54:19,802 | INFO | Command sent: L | Speed: 250
-2025-12-31 08:54:20,155 | INFO | Command sent: B | Speed: 250
-2025-12-31 08:54:21,989 | INFO | Command sent: F | Speed: 250
-2025-12-31 08:54:23,013 | INFO | Command sent: B | Speed: 200
-2025-12-31 08:54:23,509 | INFO | Command sent: L | Speed: 200
-2025-12-31 08:54:24,228 | INFO | Command sent: O | Speed: 150
-2025-12-31 08:54:26,272 | INFO | System stopped
-2025-12-31 08:54:37,566 | ERROR | Serial connection failed
-2025-12-31 08:54:37,852 | INFO | System started
-2025-12-31 08:54:38,652 | INFO | Command sent: B | Speed: 0
-2025-12-31 08:54:38,986 | INFO | Command sent: F | Speed: 0
-2025-12-31 08:54:41,776 | INFO | Command sent: O | Speed: 0
-2025-12-31 08:54:42,138 | INFO | Command sent: B | Speed: 0
-2025-12-31 08:54:42,508 | INFO | Command sent: X | Speed: 0
-2025-12-31 08:54:43,250 | INFO | Command sent: L | Speed: 0
-2025-12-31 08:54:43,626 | INFO | Command sent: R | Speed: 0
-2025-12-31 08:54:44,195 | INFO | Command sent: F | Speed: 250
-2025-12-31 08:54:45,255 | INFO | Command sent: O | Speed: 250
-2025-12-31 08:54:45,819 | INFO | Command sent: R | Speed: 250
-2025-12-31 08:54:47,187 | INFO | Command sent: L | Speed: 250
-2025-12-31 08:54:49,007 | INFO | Command sent: O | Speed: 250
-2025-12-31 08:54:49,309 | INFO | Command sent: F | Speed: 250
-2025-12-31 08:54:49,926 | INFO | Command sent: X | Speed: 250
-2025-12-31 08:54:50,561 | INFO | Command sent: L | Speed: 250
-2025-12-31 08:54:51,465 | INFO | Command sent: R | Speed: 250
-2025-12-31 08:54:52,811 | INFO | Command sent: L | Speed: 250
-2025-12-31 08:54:53,576 | INFO | Command sent: R | Speed: 250
-2025-12-31 08:54:54,077 | INFO | Command sent: L | Speed: 250
-2025-12-31 08:54:54,751 | INFO | Command sent: X | Speed: 250
-2025-12-31 08:54:55,932 | INFO | Command sent: L | Speed: 250
-2025-12-31 08:54:57,206 | INFO | Command sent: X | Speed: 250
-2025-12-31 08:54:59,844 | INFO | Command sent: L | Speed: 250
-2025-12-31 08:55:00,744 | INFO | Command sent: R | Speed: 250
-2025-12-31 08:55:02,007 | INFO | Command sent: O | Speed: 250
-2025-12-31 08:55:02,981 | INFO | Command sent: F | Speed: 250
-2025-12-31 08:55:03,538 | INFO | Command sent: O | Speed: 250
-2025-12-31 08:55:04,299 | INFO | Command sent: R | Speed: 250
-2025-12-31 08:55:04,680 | INFO | Command sent: L | Speed: 250
-2025-12-31 08:55:05,058 | INFO | Command sent: X | Speed: 250
-2025-12-31 08:55:07,999 | INFO | Command sent: L | Speed: 250
-2025-12-31 08:55:08,470 | INFO | Command sent: R | Speed: 250
-2025-12-31 08:55:09,149 | INFO | Command sent: X | Speed: 250
-2025-12-31 08:55:09,414 | INFO | Command sent: L | Speed: 250
-2025-12-31 08:55:10,252 | INFO | Command sent: X | Speed: 250
-2025-12-31 08:55:11,004 | INFO | Command sent: L | Speed: 250
-2025-12-31 08:55:11,718 | INFO | Command sent: R | Speed: 250
-2025-12-31 08:55:12,309 | INFO | Command sent: O | Speed: 250
-2025-12-31 08:55:13,196 | INFO | Command sent: F | Speed: 250
-2025-12-31 08:55:13,912 | INFO | Command sent: O | Speed: 250
-2025-12-31 08:55:14,452 | INFO | Command sent: R | Speed: 250
-2025-12-31 08:55:14,790 | INFO | Command sent: L | Speed: 250
-2025-12-31 08:55:15,573 | INFO | Command sent: B | Speed: 0
-2025-12-31 08:55:18,085 | INFO | Command sent: F | Speed: 0
-2025-12-31 08:55:19,974 | INFO | Command sent: B | Speed: 0
-2025-12-31 08:55:20,892 | INFO | Command sent: F | Speed: 250
-2025-12-31 08:55:21,485 | INFO | Command sent: O | Speed: 150
-2025-12-31 08:55:23,390 | INFO | Command sent: B | Speed: 0
-2025-12-31 08:55:24,236 | INFO | Command sent: F | Speed: 250
-2025-12-31 08:55:24,616 | INFO | Command sent: B | Speed: 0
-2025-12-31 08:55:31,159 | INFO | Command sent: X | Speed: 250
-2025-12-31 08:55:31,625 | INFO | Command sent: L | Speed: 250
-2025-12-31 08:55:31,874 | INFO | Command sent: O | Speed: 250
-2025-12-31 08:55:32,165 | INFO | Command sent: F | Speed: 250
-2025-12-31 08:55:33,554 | INFO | System stopped
-2025-12-31 11:17:27,256 | ERROR | Serial connection failed
-2025-12-31 11:17:27,696 | INFO | System started
-2025-12-31 11:17:44,394 | INFO | System stopped
-2025-12-31 11:21:22,721 | ERROR | Serial connection failed
-2025-12-31 11:21:23,080 | INFO | System started
-2025-12-31 11:21:25,442 | INFO | Command sent: F | Speed: 0
-2025-12-31 11:21:27,276 | INFO | Command sent: O | Speed: 0
-2025-12-31 11:21:33,972 | INFO | Command sent: F | Speed: 250
-2025-12-31 11:21:35,601 | INFO | Command sent: O | Speed: 250
-2025-12-31 11:21:38,357 | INFO | Command sent: B | Speed: 250
-2025-12-31 11:22:10,004 | INFO | Command sent: O | Speed: 200
-2025-12-31 11:22:11,432 | INFO | Command sent: F | Speed: 250
-2025-12-31 11:22:15,833 | INFO | Command sent: B | Speed: 200
-2025-12-31 11:22:18,866 | INFO | Command sent: F | Speed: 200
-2025-12-31 11:22:19,741 | INFO | Command sent: B | Speed: 200
-2025-12-31 11:22:25,294 | INFO | Command sent: X | Speed: 200
-2025-12-31 11:22:27,647 | INFO | Command sent: L | Speed: 200
-2025-12-31 11:22:28,221 | INFO | Command sent: X | Speed: 200
-2025-12-31 11:22:29,317 | INFO | Command sent: B | Speed: 50
-2025-12-31 11:22:30,716 | INFO | Command sent: F | Speed: 50
-2025-12-31 11:22:31,209 | INFO | Command sent: B | Speed: 50
-2025-12-31 11:22:34,573 | INFO | Command sent: R | Speed: 50
-2025-12-31 11:22:35,447 | INFO | Command sent: L | Speed: 50
-2025-12-31 11:22:38,957 | INFO | Command sent: R | Speed: 50
-2025-12-31 11:22:41,030 | INFO | Command sent: O | Speed: 50
-2025-12-31 11:22:45,354 | INFO | Command sent: X | Speed: 250
-2025-12-31 11:22:49,950 | INFO | Command sent: F | Speed: 150
-2025-12-31 11:22:55,957 | INFO | Command sent: O | Speed: 150
-2025-12-31 11:22:59,809 | INFO | Command sent: B | Speed: 0
-2025-12-31 11:23:00,253 | INFO | Command sent: F | Speed: 250
-2025-12-31 11:23:19,554 | INFO | Command sent: O | Speed: 250
-2025-12-31 11:23:20,337 | INFO | Command sent: R | Speed: 250
-2025-12-31 11:23:20,658 | INFO | Command sent: O | Speed: 250
-2025-12-31 11:23:21,175 | INFO | Command sent: F | Speed: 250
-2025-12-31 11:23:22,192 | INFO | Command sent: O | Speed: 250
-2025-12-31 11:23:23,192 | INFO | Command sent: F | Speed: 250
-2025-12-31 11:23:24,291 | INFO | Command sent: O | Speed: 200
-2025-12-31 11:23:26,176 | INFO | Command sent: R | Speed: 200
-2025-12-31 11:23:49,996 | INFO | Command sent: F | Speed: 100
-2025-12-31 11:23:50,803 | INFO | Command sent: X | Speed: 100
-2025-12-31 11:23:51,494 | INFO | System stopped
-2025-12-31 11:24:07,207 | ERROR | Serial connection failed
-2025-12-31 11:24:07,548 | INFO | System started
-2025-12-31 11:24:08,298 | INFO | Command sent: L | Speed: 0
-2025-12-31 11:24:28,159 | INFO | Command sent: F | Speed: 250
-2025-12-31 11:24:30,021 | INFO | Command sent: B | Speed: 0
-2025-12-31 11:24:30,579 | INFO | Command sent: F | Speed: 250
-2025-12-31 11:24:39,071 | INFO | Command sent: O | Speed: 100
-2025-12-31 11:24:41,157 | INFO | Command sent: F | Speed: 250
-2025-12-31 11:24:53,256 | INFO | Command sent: L | Speed: 50
-2025-12-31 11:24:55,205 | INFO | Command sent: X | Speed: 50
-2025-12-31 11:25:03,559 | INFO | Command sent: B | Speed: 0
-2025-12-31 11:25:04,291 | INFO | Command sent: F | Speed: 250
-2025-12-31 11:25:05,192 | INFO | Command sent: O | Speed: 0
-2025-12-31 11:25:05,538 | INFO | Command sent: R | Speed: 0
-2025-12-31 11:25:06,022 | INFO | Command sent: L | Speed: 0
-2025-12-31 11:25:06,409 | INFO | Command sent: X | Speed: 0
-2025-12-31 11:25:07,245 | INFO | Command sent: F | Speed: 250
-2025-12-31 11:25:07,948 | INFO | Command sent: O | Speed: 250
-2025-12-31 11:25:08,455 | INFO | Command sent: R | Speed: 250
-2025-12-31 11:25:08,820 | INFO | Command sent: L | Speed: 200
-2025-12-31 11:25:10,152 | INFO | Command sent: X | Speed: 150
-2025-12-31 11:25:10,703 | INFO | Command sent: B | Speed: 150
-2025-12-31 11:25:11,302 | INFO | Command sent: L | Speed: 150
-2025-12-31 11:25:12,283 | INFO | Command sent: R | Speed: 150
-2025-12-31 11:25:12,753 | INFO | Command sent: F | Speed: 100
-2025-12-31 11:25:13,835 | INFO | Command sent: R | Speed: 100
-2025-12-31 11:25:15,558 | INFO | Command sent: L | Speed: 100
-2025-12-31 11:25:22,279 | INFO | Command sent: F | Speed: 0
-2025-12-31 11:25:22,877 | INFO | Command sent: O | Speed: 0
-2025-12-31 11:25:23,599 | INFO | Command sent: F | Speed: 0
-2025-12-31 11:25:24,588 | INFO | System stopped
-2025-12-31 14:29:46,795 | ERROR | Serial connection failed
-2025-12-31 14:29:47,318 | INFO | System started
-2025-12-31 14:29:55,855 | INFO | Command sent: F | Speed: 0
-2025-12-31 14:30:33,304 | INFO | Command sent: B | Speed: 250
-2025-12-31 14:30:33,759 | INFO | Command sent: F | Speed: 250
-2025-12-31 14:30:51,498 | INFO | Command sent: O | Speed: 250
-2025-12-31 14:31:07,091 | INFO | System stopped
-2025-12-31 14:31:12,340 | ERROR | Serial connection failed
-2025-12-31 14:31:12,634 | INFO | System started
-2025-12-31 14:31:16,061 | INFO | Command sent: O | Speed: 200
-2025-12-31 14:31:16,616 | INFO | Command sent: F | Speed: 250
-2025-12-31 14:31:17,669 | INFO | Command sent: O | Speed: 250
-2025-12-31 14:31:18,639 | INFO | Command sent: L | Speed: 250
-2025-12-31 14:31:19,577 | INFO | Command sent: X | Speed: 250
-2025-12-31 14:31:20,918 | INFO | Command sent: B | Speed: 250
-2025-12-31 14:31:22,845 | INFO | Command sent: X | Speed: 250
-2025-12-31 14:31:25,270 | INFO | Command sent: R | Speed: 250
-2025-12-31 14:31:31,979 | INFO | Command sent: L | Speed: 250
-2025-12-31 14:31:35,947 | INFO | Command sent: F | Speed: 250
-2025-12-31 14:31:37,644 | INFO | Command sent: B | Speed: 250
-2025-12-31 14:31:39,169 | INFO | Command sent: O | Speed: 250
-2025-12-31 14:31:47,422 | INFO | Command sent: F | Speed: 100
-2025-12-31 14:31:48,578 | INFO | Command sent: O | Speed: 0
-2025-12-31 14:31:49,070 | INFO | Command sent: B | Speed: 0
-2025-12-31 14:31:49,379 | INFO | Command sent: F | Speed: 0
-2025-12-31 14:31:50,721 | INFO | Command sent: O | Speed: 250
-2025-12-31 14:31:54,321 | INFO | Command sent: F | Speed: 250
-2025-12-31 14:31:55,308 | INFO | Command sent: O | Speed: 50
-2025-12-31 14:31:56,486 | INFO | Command sent: F | Speed: 200
-2025-12-31 14:31:58,575 | INFO | Command sent: B | Speed: 0
-2025-12-31 14:31:59,981 | INFO | Command sent: F | Speed: 200
-2025-12-31 14:32:00,838 | INFO | Command sent: B | Speed: 0
-2025-12-31 14:32:01,732 | INFO | Command sent: F | Speed: 0
-2025-12-31 14:32:02,305 | INFO | Command sent: O | Speed: 0
-2025-12-31 14:32:04,386 | INFO | System stopped
-2025-12-31 14:52:43,538 | ERROR | Serial connection failed
-2025-12-31 14:52:43,940 | INFO | System started
-2025-12-31 14:52:46,106 | INFO | Command sent: R | Speed: 250
-2025-12-31 14:52:48,492 | INFO | Command sent: O | Speed: 250
-2025-12-31 14:52:49,204 | INFO | Command sent: F | Speed: 250
-2025-12-31 14:52:49,488 | INFO | Command sent: O | Speed: 250
-2025-12-31 14:52:51,760 | INFO | Command sent: F | Speed: 150
-2025-12-31 14:52:52,044 | INFO | Command sent: O | Speed: 150
-2025-12-31 14:52:52,656 | INFO | Command sent: F | Speed: 200
-2025-12-31 14:53:05,759 | INFO | Command sent: X | Speed: 250
-2025-12-31 14:53:06,193 | INFO | Command sent: B | Speed: 250
-2025-12-31 14:53:12,515 | INFO | Command sent: F | Speed: 50
-2025-12-31 14:53:13,028 | INFO | Command sent: O | Speed: 50
-2025-12-31 14:53:13,304 | INFO | Command sent: R | Speed: 50
-2025-12-31 14:53:18,795 | INFO | System stopped
-2025-12-31 14:55:16,306 | ERROR | Serial connection failed
-2025-12-31 14:55:16,797 | INFO | System started
-2025-12-31 14:55:18,264 | INFO | Command sent: F | Speed: 0
-2025-12-31 14:55:18,733 | INFO | Command sent: O | Speed: 200
-2025-12-31 14:55:19,005 | INFO | Command sent: F | Speed: 250
-2025-12-31 14:55:20,874 | INFO | Command sent: B | Speed: 250
-2025-12-31 14:55:22,704 | INFO | Command sent: L | Speed: 250
-2025-12-31 14:55:23,862 | INFO | Command sent: O | Speed: 250
-2025-12-31 14:55:24,373 | INFO | Command sent: F | Speed: 250
-2025-12-31 14:55:25,070 | INFO | Command sent: B | Speed: 250
-2025-12-31 14:55:25,442 | INFO | Command sent: F | Speed: 250
-2025-12-31 14:55:28,218 | INFO | System stopped
-2026-01-13 14:24:54,022 | ERROR | Serial connection failed
-2026-01-13 14:24:54,601 | INFO | System started
-2026-01-13 14:24:56,167 | INFO | Command sent: L | Speed: 0
-2026-01-13 14:24:56,523 | INFO | Command sent: F | Speed: 250
-2026-01-13 14:25:03,687 | INFO | System stopped
-2026-01-13 14:25:18,762 | ERROR | Serial connection failed
-2026-01-13 14:25:19,243 | INFO | System started
-2026-01-13 14:25:20,193 | INFO | Command sent: X | Speed: 0
-2026-01-13 14:25:20,425 | INFO | Command sent: F | Speed: 250
-2026-01-13 14:25:21,124 | INFO | Command sent: B | Speed: 150
-2026-01-13 14:25:22,019 | INFO | System stopped
-2026-01-13 14:25:36,893 | ERROR | Serial connection failed
-2026-01-13 14:25:37,367 | INFO | System started
-2026-01-13 14:25:42,424 | INFO | Command sent: O | Speed: 200
-2026-01-13 14:25:42,629 | INFO | Command sent: F | Speed: 200
-2026-01-13 14:25:43,727 | INFO | System stopped
-2026-01-13 14:27:18,427 | ERROR | Serial connection failed
-2026-01-13 14:27:18,863 | INFO | System started
-2026-01-13 14:27:20,289 | INFO | Command sent: L | Speed: 0
-2026-01-13 14:27:20,575 | INFO | Command sent: F | Speed: 200
-2026-01-13 14:27:21,357 | INFO | Command sent: B | Speed: 0
-2026-01-13 14:27:21,728 | INFO | Command sent: R | Speed: 150
-2026-01-13 14:27:21,965 | INFO | Command sent: F | Speed: 250
-2026-01-13 14:27:23,056 | INFO | Command sent: O | Speed: 200
-2026-01-13 14:27:27,079 | INFO | Command sent: F | Speed: 200
-2026-01-13 14:27:27,609 | INFO | Command sent: O | Speed: 100
-2026-01-13 14:27:28,545 | INFO | System stopped
-2026-01-13 14:27:55,339 | ERROR | Serial connection failed
-2026-01-13 14:27:55,717 | INFO | System started
-2026-01-13 14:27:57,049 | INFO | Command sent: F | Speed: 0
-2026-01-13 14:27:57,856 | INFO | Command sent: O | Speed: 200
-2026-01-13 14:27:59,213 | INFO | System stopped
-2026-01-13 14:28:14,256 | ERROR | Serial connection failed
-2026-01-13 14:28:14,660 | INFO | System started
-2026-01-13 14:28:16,011 | INFO | Command sent: O | Speed: 200
-2026-01-13 14:28:16,300 | INFO | Command sent: F | Speed: 250
-2026-01-13 14:28:16,872 | INFO | Command sent: O | Speed: 200
-2026-01-13 14:28:17,582 | INFO | Command sent: F | Speed: 100
-2026-01-13 14:28:18,233 | INFO | Command sent: O | Speed: 150
-2026-01-13 14:28:35,018 | INFO | Command sent: F | Speed: 250
-2026-01-13 14:28:36,290 | INFO | Command sent: O | Speed: 250
-2026-01-13 14:28:36,781 | INFO | Command sent: R | Speed: 250
-2026-01-13 14:28:37,032 | INFO | Command sent: L | Speed: 250
-2026-01-13 14:28:37,355 | INFO | Command sent: X | Speed: 250
-2026-01-13 14:28:37,774 | INFO | Command sent: B | Speed: 250
-2026-01-13 14:28:38,085 | INFO | Command sent: X | Speed: 250
-2026-01-13 14:28:38,642 | INFO | Command sent: F | Speed: 250
-2026-01-13 14:28:39,817 | INFO | Command sent: B | Speed: 250
-2026-01-13 14:28:43,842 | INFO | Command sent: F | Speed: 250
-2026-01-13 14:28:44,690 | INFO | Command sent: O | Speed: 250
-2026-01-13 14:28:45,066 | INFO | Command sent: R | Speed: 250
-2026-01-13 14:28:45,327 | INFO | Command sent: L | Speed: 250
-2026-01-13 14:28:45,686 | INFO | Command sent: B | Speed: 250
-2026-01-13 14:28:46,944 | INFO | Command sent: F | Speed: 250
-2026-01-13 14:28:48,507 | INFO | Command sent: R | Speed: 250
-2026-01-13 14:28:49,551 | INFO | Command sent: L | Speed: 250
-2026-01-13 14:28:50,022 | INFO | Command sent: O | Speed: 250
-2026-01-13 14:28:50,463 | INFO | Command sent: R | Speed: 250
-2026-01-13 14:28:50,871 | INFO | Command sent: F | Speed: 250
-2026-01-13 14:28:51,136 | INFO | Command sent: O | Speed: 250
-2026-01-13 14:28:56,090 | INFO | Command sent: X | Speed: 100
-2026-01-13 14:28:56,445 | INFO | Command sent: F | Speed: 250
-2026-01-13 14:29:09,117 | INFO | Command sent: O | Speed: 250
-2026-01-13 14:29:09,636 | INFO | Command sent: F | Speed: 250
-2026-01-13 14:29:11,486 | INFO | Command sent: O | Speed: 250
-2026-01-13 14:29:12,387 | INFO | Command sent: R | Speed: 250
-2026-01-13 14:29:13,466 | INFO | Command sent: L | Speed: 250
-2026-01-13 14:29:14,222 | INFO | Command sent: X | Speed: 250
-2026-01-13 14:29:15,144 | INFO | Command sent: B | Speed: 250
-2026-01-13 14:29:16,315 | INFO | Command sent: L | Speed: 250
-2026-01-13 14:29:18,244 | INFO | Command sent: F | Speed: 200
-2026-01-13 14:29:18,909 | INFO | Command sent: O | Speed: 200
-2026-01-13 14:29:19,845 | INFO | Command sent: F | Speed: 150
-2026-01-13 14:29:20,495 | INFO | Command sent: O | Speed: 150
-2026-01-13 14:29:20,876 | INFO | Command sent: R | Speed: 150
-2026-01-13 14:29:21,138 | INFO | Command sent: X | Speed: 150
-2026-01-13 14:29:21,436 | INFO | Command sent: F | Speed: 100
-2026-01-13 14:29:22,752 | INFO | Command sent: O | Speed: 100
-2026-01-13 14:29:24,003 | INFO | Command sent: B | Speed: 50
-2026-01-13 14:29:24,337 | INFO | Command sent: F | Speed: 50
-2026-01-13 14:29:26,082 | INFO | Command sent: O | Speed: 150
-2026-01-13 14:29:26,312 | INFO | Command sent: F | Speed: 150
-2026-01-13 14:29:26,940 | INFO | Command sent: O | Speed: 200
-2026-01-13 14:29:27,281 | INFO | Command sent: B | Speed: 250
-2026-01-13 14:29:28,610 | INFO | Command sent: F | Speed: 0
-2026-01-13 14:29:29,471 | INFO | Command sent: X | Speed: 0
-2026-01-13 14:29:30,736 | INFO | Command sent: F | Speed: 0
-2026-01-13 14:29:31,757 | INFO | Command sent: B | Speed: 0
-2026-01-13 14:29:33,941 | INFO | Command sent: O | Speed: 0
-2026-01-13 14:29:34,287 | INFO | Command sent: L | Speed: 0
-2026-01-13 14:29:37,437 | INFO | Command sent: R | Speed: 50
-2026-01-13 14:29:39,631 | INFO | Command sent: O | Speed: 250
-2026-01-13 14:30:02,773 | INFO | System stopped
-2026-01-13 14:38:33,351 | ERROR | Serial connection failed
-2026-01-13 14:38:33,840 | INFO | System started
-2026-01-13 14:38:35,322 | INFO | Command sent: O | Level: 1
-2026-01-13 14:38:36,743 | INFO | Command sent: F | Level: 4
-2026-01-13 14:38:42,055 | INFO | System stopped
-2026-01-13 14:39:10,195 | ERROR | Serial connection failed
-2026-01-13 14:39:10,747 | INFO | System started
-2026-01-13 14:39:11,918 | INFO | Command sent: O | Level: 4
-2026-01-13 14:39:12,301 | INFO | Command sent: F | Level: 5
-2026-01-13 14:39:14,418 | INFO | System stopped
-2026-01-13 14:43:22,921 | INFO | Serial connected on COM10
-2026-01-13 14:43:23,381 | INFO | System started
-2026-01-13 14:43:24,709 | INFO | Command sent: B | Level: 0
-2026-01-13 14:43:25,195 | INFO | Command sent: F | Level: 5
-2026-01-13 14:43:26,389 | INFO | Command sent: O | Level: 4
-2026-01-13 14:43:37,061 | INFO | Command sent: F | Level: 5
-2026-01-13 14:43:37,932 | INFO | Command sent: R | Level: 4
-2026-01-13 14:43:44,812 | INFO | Command sent: F | Level: 5
-2026-01-13 14:43:45,155 | INFO | Command sent: O | Level: 1
-2026-01-13 14:43:45,661 | INFO | Command sent: F | Level: 5
-2026-01-13 14:44:56,692 | INFO | Serial connected on COM10
-2026-01-13 14:44:57,203 | INFO | System started
-2026-01-13 14:44:59,515 | INFO | Command sent: O | Level: 4
-2026-01-13 14:44:59,887 | INFO | Command sent: F | Level: 5
-2026-01-13 14:45:00,528 | INFO | Command sent: O | Level: 3
-2026-01-13 14:45:00,828 | INFO | Command sent: R | Level: 3
-2026-01-13 14:45:01,438 | INFO | Command sent: L | Level: 2
-2026-01-13 14:45:01,800 | INFO | Command sent: F | Level: 4
-2026-01-13 14:45:03,072 | INFO | Serial closed
-2026-01-13 14:45:03,148 | INFO | System stopped
-2026-01-13 14:45:17,456 | INFO | Serial connected on COM10
-2026-01-13 14:45:17,817 | INFO | System started
-2026-01-13 14:45:19,486 | INFO | Command sent: R | Level: 4
-2026-01-13 14:45:19,776 | INFO | Command sent: F | Level: 5
-2026-01-13 14:45:20,433 | INFO | Command sent: O | Level: 3
-2026-01-13 14:45:21,205 | INFO | Command sent: F | Level: 4
-2026-01-13 14:45:29,595 | INFO | Command sent: O | Level: 4
-2026-01-13 14:45:29,809 | INFO | Command sent: F | Level: 4
-2026-01-13 14:45:31,496 | INFO | Command sent: O | Level: 2
-2026-01-13 14:45:33,463 | INFO | Command sent: F | Level: 4
-2026-01-13 14:45:34,054 | INFO | Command sent: O | Level: 3
-2026-01-13 14:45:34,761 | INFO | Command sent: F | Level: 5
-2026-01-13 14:45:35,325 | INFO | Command sent: O | Level: 5
-2026-01-13 14:45:36,582 | INFO | Command sent: B | Level: 4
-2026-01-13 14:45:36,856 | INFO | Command sent: O | Level: 4
-2026-01-13 14:45:37,906 | INFO | Command sent: F | Level: 5
-2026-01-13 14:45:39,402 | INFO | Command sent: O | Level: 4
-2026-01-13 14:45:52,188 | INFO | Serial closed
-2026-01-13 14:45:52,233 | INFO | System stopped
-2026-01-13 15:01:49,695 | ERROR | Serial connection failed: could not open port 'COM8': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
-2026-01-13 15:01:57,757 | ERROR | Serial connection failed: could not open port 'COM8': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
-2026-01-13 15:03:55,138 | ERROR | Serial connection failed: could not open port 'COM8': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
-2026-01-13 15:04:07,928 | ERROR | Serial connection failed: could not open port 'COM8': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
-2026-01-13 15:04:56,863 | INFO | Serial connected on COM6
-2026-01-13 15:04:57,223 | INFO | System started
-2026-01-13 15:05:04,020 | INFO | Command sent: O,0
-2026-01-13 15:05:04,317 | INFO | Command sent: O,4
-2026-01-13 15:05:04,675 | INFO | Command sent: F,5
-2026-01-13 15:05:04,834 | INFO | Command sent: F,4
-2026-01-13 15:05:04,872 | INFO | Command sent: F,3
-2026-01-13 15:05:05,386 | INFO | Command sent: R,3
-2026-01-13 15:05:16,741 | INFO | Serial closed
-2026-01-13 15:05:16,753 | INFO | System stopped
-2026-01-13 15:05:32,039 | INFO | Serial connected on COM6
-2026-01-13 15:05:32,347 | INFO | System started
-2026-01-13 15:05:54,080 | INFO | Serial closed
-2026-01-13 15:05:54,084 | INFO | System stopped
-2026-01-13 15:08:06,125 | INFO | Serial connected on COM6
-2026-01-13 15:08:06,487 | INFO | System started
-2026-01-13 15:08:09,495 | INFO | Serial closed
-2026-01-13 15:08:09,509 | INFO | System stopped
-2026-01-13 15:09:02,386 | INFO | Serial connected on COM6
-2026-01-13 15:09:02,726 | INFO | System started
-2026-01-13 15:09:04,446 | INFO | Command sent: B,0
-2026-01-13 15:09:04,647 | INFO | Command sent: O,5
-2026-01-13 15:09:05,005 | INFO | Command sent: F,5
-2026-01-13 15:09:05,372 | INFO | Command sent: F,4
-2026-01-13 15:09:05,569 | INFO | Command sent: O,4
-2026-01-13 15:09:05,803 | INFO | Command sent: R,4
-2026-01-13 15:09:06,038 | INFO | Command sent: O,2
-2026-01-13 15:09:06,077 | INFO | Command sent: O,3
-2026-01-13 15:09:06,586 | INFO | Command sent: F,4
-2026-01-13 15:09:06,867 | INFO | Command sent: F,5
-2026-01-13 15:09:10,513 | INFO | Command sent: F,3
-2026-01-13 15:09:10,607 | INFO | Command sent: F,1
-2026-01-13 15:09:10,641 | INFO | Command sent: F,2
-2026-01-13 15:09:10,873 | INFO | Command sent: F,5
-2026-01-13 15:09:11,203 | INFO | Command sent: F,4
-2026-01-13 15:09:11,264 | INFO | Command sent: F,5
-2026-01-13 15:09:11,341 | INFO | Command sent: F,4
-2026-01-13 15:09:11,413 | INFO | Command sent: F,3
-2026-01-13 15:09:11,451 | INFO | Command sent: F,4
-2026-01-13 15:09:11,482 | INFO | Command sent: F,3
-2026-01-13 15:09:11,513 | INFO | Command sent: F,4
-2026-01-13 15:09:11,544 | INFO | Command sent: F,2
-2026-01-13 15:09:11,578 | INFO | Command sent: F,3
-2026-01-13 15:09:11,638 | INFO | Command sent: F,4
-2026-01-13 15:09:11,669 | INFO | Command sent: F,5
-2026-01-13 15:09:11,748 | INFO | Command sent: F,4
-2026-01-13 15:09:12,138 | INFO | Command sent: B,0
-2026-01-13 15:09:15,756 | INFO | Command sent: F,5
-2026-01-13 15:09:15,832 | INFO | Command sent: F,4
-2026-01-13 15:09:15,896 | INFO | Command sent: F,2
-2026-01-13 15:09:16,286 | INFO | Command sent: F,4
-2026-01-13 15:09:16,585 | INFO | Command sent: F,5
-2026-01-13 15:09:40,378 | INFO | Serial closed
-2026-01-13 15:09:40,394 | INFO | System stopped
-2026-01-13 15:09:48,426 | ERROR | Serial connection failed: could not open port 'COM6': PermissionError(13, 'Access is denied.', None, 5)
-2026-01-13 15:19:25,343 | ERROR | Failed to load config.json: 'port'
-2026-01-13 15:23:15,975 | INFO | Auto-detected serial port: COM4
-2026-01-13 15:23:17,980 | INFO | Connected to COM4 at 9600 baud
-2026-01-13 15:23:18,330 | INFO | System started
-2026-01-13 15:23:19,777 | INFO | Command sent: B,0
-2026-01-13 15:23:20,207 | INFO | Command sent: F,5
-2026-01-13 15:23:20,301 | INFO | Command sent: F,3
-2026-01-13 15:23:20,390 | INFO | Command sent: F,4
-2026-01-13 15:23:20,493 | INFO | Command sent: F,3
-2026-01-13 15:23:20,557 | INFO | Command sent: F,4
-2026-01-13 15:23:20,618 | INFO | Command sent: F,5
-2026-01-13 15:23:22,028 | INFO | Serial connection closed
-2026-01-13 15:23:22,039 | INFO | System stopped
-2026-01-13 15:24:01,188 | INFO | Auto-detected serial port: COM4
-2026-01-13 15:24:03,195 | INFO | Connected to COM4 at 9600 baud
-2026-01-13 15:24:03,605 | INFO | System started
-2026-01-13 15:24:06,566 | INFO | Serial connection closed
-2026-01-13 15:24:06,575 | INFO | System stopped
-2026-01-13 15:24:38,188 | INFO | Auto-detected serial port: COM4
-2026-01-13 15:24:40,197 | INFO | Connected to COM4 at 9600 baud
-2026-01-13 15:24:40,547 | INFO | System started
-2026-01-13 15:24:43,155 | INFO | Serial connection closed
-2026-01-13 15:24:43,179 | INFO | System stopped
-2026-01-13 15:24:52,486 | INFO | Auto-detected serial port: COM4
-2026-01-13 15:24:54,491 | INFO | Connected to COM4 at 9600 baud
-2026-01-13 15:24:54,769 | INFO | System started
-2026-01-13 15:24:57,250 | INFO | Serial connection closed
-2026-01-13 15:24:57,268 | INFO | System stopped
-2026-01-13 15:25:04,728 | INFO | Auto-detected serial port: COM4
-2026-01-13 15:25:06,734 | INFO | Connected to COM4 at 9600 baud
-2026-01-13 15:25:07,012 | INFO | System started
-2026-01-13 15:25:09,327 | INFO | Command sent: F,5
-2026-01-13 15:25:09,761 | INFO | Command sent: F,3
-2026-01-13 15:25:10,838 | INFO | Serial connection closed
-2026-01-13 15:25:10,853 | INFO | System stopped
-2026-01-13 15:26:34,579 | INFO | Auto-detected serial port: COM4
-2026-01-13 15:26:36,582 | INFO | Connected to COM4 at 9600 baud
-2026-01-13 15:26:36,925 | INFO | System started
-2026-01-13 15:26:39,760 | INFO | Command sent: O,4
-2026-01-13 15:26:44,696 | INFO | Command sent: F,4
-2026-01-13 15:26:44,746 | INFO | Command sent: F,3
-2026-01-13 15:26:44,800 | INFO | Command sent: F,2
-2026-01-13 15:26:45,849 | INFO | Serial connection closed
-2026-01-13 15:26:45,862 | INFO | System stopped
-2026-01-13 15:27:08,552 | INFO | Auto-detected serial port: COM4
-2026-01-13 15:27:10,567 | INFO | Connected to COM4 at 9600 baud
-2026-01-13 15:27:10,867 | INFO | System started
-2026-01-13 15:27:12,032 | INFO | Command sent: X,0
-2026-01-13 15:27:12,456 | INFO | Command sent: F,5
-2026-01-13 15:27:12,790 | INFO | Command sent: F,3
-2026-01-13 15:27:14,775 | INFO | Command sent: F,5
-2026-01-13 15:27:15,068 | INFO | Command sent: F,3
-2026-01-13 15:27:18,705 | INFO | Serial connection closed
-2026-01-13 15:27:18,722 | INFO | System stopped
-2026-01-13 15:28:05,242 | INFO | Auto-detected serial port: COM4
-2026-01-13 15:28:07,246 | INFO | Connected to COM4 at 9600 baud
-2026-01-13 15:28:07,573 | INFO | System started
-2026-01-13 15:28:09,552 | INFO | Command sent: F,5
-2026-01-13 15:28:10,257 | INFO | Command sent: O,4
-2026-01-13 15:28:10,620 | INFO | Command sent: F,4
-2026-01-13 15:28:10,838 | INFO | Command sent: F,5
-2026-01-13 15:28:11,248 | INFO | Command sent: F,3
-2026-01-13 15:28:12,008 | INFO | Command sent: F,5
-2026-01-13 15:28:15,089 | INFO | Command sent: L,5
-2026-01-13 15:28:15,353 | INFO | Command sent: F,5
-2026-01-13 15:28:15,419 | INFO | Command sent: F,4
-2026-01-13 15:28:15,712 | INFO | Command sent: O,4
-2026-01-13 15:28:16,339 | INFO | Command sent: F,4
-2026-01-13 15:28:25,710 | INFO | Command sent: F,5
-2026-01-13 15:28:26,132 | INFO | Command sent: L,2
-2026-01-13 15:28:28,259 | INFO | Serial connection closed
-2026-01-13 15:28:28,268 | INFO | System stopped
-2026-01-13 15:29:10,651 | INFO | Auto-detected serial port: COM4
-2026-01-13 15:29:12,661 | INFO | Connected to COM4 at 9600 baud
-2026-01-13 15:29:13,015 | INFO | System started
-2026-01-13 15:29:14,559 | INFO | Command sent: B,0
-2026-01-13 15:29:14,917 | INFO | Command sent: F,5
-2026-01-13 15:29:15,353 | INFO | Command sent: F,4
-2026-01-13 15:29:15,635 | INFO | Command sent: O,4
-2026-01-13 15:29:15,952 | INFO | Command sent: R,4
-2026-01-13 15:29:19,572 | INFO | Command sent: F,5
-2026-01-13 15:29:20,715 | INFO | Command sent: F,4
-2026-01-13 15:29:20,962 | INFO | Command sent: O,4
-2026-01-13 15:29:21,328 | INFO | Command sent: R,4
-2026-01-13 15:29:21,687 | INFO | Command sent: X,4
-2026-01-13 15:29:22,498 | INFO | Command sent: F,4
-2026-01-13 15:29:22,634 | INFO | Command sent: F,5
-2026-01-13 15:29:22,719 | INFO | Command sent: F,4
-2026-01-13 15:29:22,764 | INFO | Command sent: F,3
-2026-01-13 15:29:22,796 | INFO | Command sent: F,2
-2026-01-13 15:29:23,142 | INFO | Command sent: O,2
-2026-01-13 15:29:23,597 | INFO | Command sent: O,4
-2026-01-13 15:29:27,669 | INFO | Command sent: O,1
-2026-01-13 15:29:27,806 | INFO | Command sent: O,5
-2026-01-13 15:29:28,058 | INFO | Command sent: O,3
-2026-01-13 15:29:28,588 | INFO | Command sent: R,3
-2026-01-13 15:29:28,620 | INFO | Command sent: R,4
-2026-01-13 15:29:29,705 | INFO | Serial connection closed
-2026-01-13 15:29:29,718 | INFO | System stopped
-2026-01-13 15:29:52,393 | INFO | Auto-detected serial port: COM4
-2026-01-13 15:29:54,397 | INFO | Connected to COM4 at 9600 baud
-2026-01-13 15:29:54,691 | INFO | System started
-2026-01-13 15:29:57,614 | INFO | Command sent: F,0
-2026-01-13 15:29:58,047 | INFO | Command sent: F,5
-2026-01-13 15:29:58,806 | INFO | Command sent: O,3
-2026-01-13 15:30:02,196 | INFO | Command sent: F,5
-2026-01-13 15:30:04,805 | INFO | Serial connection closed
-2026-01-13 15:30:04,820 | INFO | System stopped
-2026-01-13 15:30:19,303 | INFO | Auto-detected serial port: COM4
-2026-01-13 15:30:21,312 | INFO | Connected to COM4 at 9600 baud
-2026-01-13 15:30:21,606 | INFO | System started
-2026-01-13 15:30:23,560 | INFO | Command sent: B,5
-2026-01-13 15:30:23,798 | INFO | Command sent: F,5
-2026-01-13 15:30:24,064 | INFO | Command sent: O,5
-2026-01-13 15:30:24,346 | INFO | Command sent: O,4
-2026-01-13 15:30:24,569 | INFO | Command sent: R,4
-2026-01-13 15:30:25,253 | INFO | Serial connection closed
-2026-01-13 15:30:25,267 | INFO | System stopped
-2026-01-13 15:30:37,761 | INFO | Auto-detected serial port: COM4
-2026-01-13 15:30:39,772 | INFO | Connected to COM4 at 9600 baud
-2026-01-13 15:30:40,067 | INFO | System started
-2026-01-13 15:30:41,040 | INFO | Command sent: O,0
-2026-01-13 15:30:41,101 | INFO | Command sent: O,4
-2026-01-13 15:30:41,406 | INFO | Command sent: F,5
-2026-01-13 15:30:41,557 | INFO | Command sent: F,3
-2026-01-13 15:30:41,609 | INFO | Command sent: F,2
-2026-01-13 15:30:41,657 | INFO | Command sent: F,1
-2026-01-13 15:30:41,724 | INFO | Command sent: F,2
-2026-01-13 15:30:42,315 | INFO | Serial connection closed
-2026-01-13 15:30:42,331 | INFO | System stopped
-2026-01-13 15:30:49,361 | INFO | Auto-detected serial port: COM4
-2026-01-13 15:30:51,366 | INFO | Connected to COM4 at 9600 baud
-2026-01-13 15:30:51,640 | INFO | System started
-2026-01-13 15:30:53,602 | INFO | Command sent: F,0
-2026-01-13 15:30:54,514 | INFO | Serial connection closed
-2026-01-13 15:30:54,528 | INFO | System stopped
-2026-01-13 15:31:11,248 | INFO | Auto-detected serial port: COM4
-2026-01-13 15:31:13,253 | INFO | Connected to COM4 at 9600 baud
-2026-01-13 15:31:13,556 | INFO | System started
-2026-01-13 15:31:15,201 | INFO | Command sent: O,0
-2026-01-13 15:31:15,463 | INFO | Command sent: F,5
-2026-01-13 15:31:20,737 | INFO | Serial connection closed
-2026-01-13 15:31:20,751 | INFO | System stopped
-2026-01-13 15:33:28,318 | INFO | Connected to COM10 at 9600 baud
-2026-01-13 15:33:28,687 | INFO | System started
-2026-01-13 15:33:31,382 | INFO | Serial connection closed
-2026-01-13 15:33:31,396 | INFO | System stopped
-2026-01-13 15:34:21,644 | INFO | Connected to COM10 at 9600 baud
-2026-01-13 15:34:21,984 | INFO | System started
-2026-01-13 15:34:23,667 | INFO | Serial connection closed
-2026-01-13 15:34:23,685 | INFO | System stopped
-2026-01-13 15:34:36,709 | INFO | Connected to COM10 at 9600 baud
-2026-01-13 15:34:37,009 | INFO | System started
-2026-01-13 15:34:39,019 | INFO | Serial connection closed
-2026-01-13 15:34:39,027 | INFO | System stopped
-2026-01-13 15:35:25,425 | INFO | Connected to COM10 at 9600 baud
-2026-01-13 15:35:25,782 | INFO | System started
-2026-01-13 15:35:29,637 | INFO | Serial connection closed
-2026-01-13 15:35:29,653 | INFO | System stopped
+2026-01-13 21:19:14,412 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 21:19:14,746 | INFO | System started
+2026-01-13 21:19:16,243 | INFO | Command sent: F,3
+2026-01-13 21:19:16,295 | INFO | Command sent: F,4
+2026-01-13 21:19:16,390 | INFO | Command sent: F,5
+2026-01-13 21:19:16,621 | INFO | Command sent: F,4
+2026-01-13 21:19:16,839 | INFO | Command sent: O,4
+2026-01-13 21:19:17,222 | INFO | Command sent: R,3
+2026-01-13 21:19:17,581 | INFO | Command sent: X,0
+2026-01-13 21:19:17,961 | INFO | Command sent: F,1
+2026-01-13 21:19:17,996 | INFO | Command sent: F,2
+2026-01-13 21:19:18,028 | INFO | Command sent: F,3
+2026-01-13 21:19:18,841 | INFO | Command sent: F,4
+2026-01-13 21:19:19,566 | INFO | Command sent: B,0
+2026-01-13 21:19:20,216 | INFO | Command sent: X,0
+2026-01-13 21:19:25,246 | INFO | Command sent: F,0
+2026-01-13 21:19:25,716 | INFO | Command sent: O,0
+2026-01-13 21:19:26,413 | INFO | Command sent: O,5
+2026-01-13 21:19:26,825 | INFO | Command sent: F,4
+2026-01-13 21:19:27,701 | INFO | Command sent: R,1
+2026-01-13 21:19:30,743 | INFO | Command sent: F,4
+2026-01-13 21:19:30,842 | INFO | Command sent: F,5
+2026-01-13 21:19:30,948 | INFO | Command sent: F,4
+2026-01-13 21:19:31,131 | INFO | Command sent: O,4
+2026-01-13 21:19:31,491 | INFO | Command sent: R,4
+2026-01-13 21:19:32,706 | INFO | System stopped
+2026-01-13 21:20:06,288 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 21:20:06,629 | INFO | System started
+2026-01-13 21:20:07,844 | INFO | Command sent: F,0
+2026-01-13 21:20:08,139 | INFO | Command sent: F,4
+2026-01-13 21:20:08,170 | INFO | Command sent: F,5
+2026-01-13 21:20:08,324 | INFO | Command sent: F,4
+2026-01-13 21:20:08,629 | INFO | Command sent: O,4
+2026-01-13 21:20:08,953 | INFO | Command sent: R,3
+2026-01-13 21:20:09,924 | INFO | System stopped
+2026-01-13 21:20:21,610 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 21:20:21,899 | INFO | System started
+2026-01-13 21:20:33,032 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 21:20:33,307 | INFO | System started
+2026-01-13 21:20:33,906 | INFO | Command sent: F,0
+2026-01-13 21:20:34,298 | INFO | Command sent: F,5
+2026-01-13 21:20:34,330 | INFO | Command sent: F,4
+2026-01-13 21:20:34,575 | INFO | Command sent: O,4
+2026-01-13 21:20:36,570 | INFO | System stopped
+2026-01-13 21:20:59,301 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 21:20:59,576 | INFO | System started
+2026-01-13 21:21:00,618 | INFO | Command sent: F,4
+2026-01-13 21:21:00,842 | INFO | Command sent: O,4
+2026-01-13 21:21:01,107 | INFO | Command sent: F,5
+2026-01-13 21:21:01,389 | INFO | Command sent: F,4
+2026-01-13 21:21:01,638 | INFO | Command sent: F,3
+2026-01-13 21:21:01,672 | INFO | Command sent: F,4
+2026-01-13 21:21:01,857 | INFO | Command sent: O,4
+2026-01-13 21:21:02,314 | INFO | Command sent: O,3
+2026-01-13 21:21:02,345 | INFO | Command sent: O,4
+2026-01-13 21:21:02,471 | INFO | Command sent: O,1
+2026-01-13 21:21:02,505 | INFO | Command sent: O,0
+2026-01-13 21:21:03,171 | INFO | System stopped
+2026-01-13 21:21:18,095 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 21:21:18,388 | INFO | System started
+2026-01-13 21:21:19,283 | INFO | Command sent: B,0
+2026-01-13 21:21:19,853 | INFO | Command sent: F,5
+2026-01-13 21:21:20,158 | INFO | Command sent: O,4
+2026-01-13 21:21:20,758 | INFO | Command sent: L,2
+2026-01-13 21:21:20,945 | INFO | Command sent: X,0
+2026-01-13 21:21:21,373 | INFO | Command sent: F,5
+2026-01-13 21:21:23,114 | INFO | System stopped
+2026-01-13 21:21:36,138 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 21:21:36,415 | INFO | System started
+2026-01-13 21:21:36,790 | INFO | Command sent: X,0
+2026-01-13 21:21:37,700 | INFO | Command sent: F,5
+2026-01-13 21:21:38,059 | INFO | Command sent: F,4
+2026-01-13 21:21:38,369 | INFO | Command sent: O,4
+2026-01-13 21:21:38,653 | INFO | Command sent: R,3
+2026-01-13 21:21:40,313 | INFO | System stopped
+2026-01-13 21:21:54,521 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 21:21:54,796 | INFO | System started
+2026-01-13 21:21:55,935 | INFO | Command sent: O,4
+2026-01-13 21:21:56,207 | INFO | Command sent: F,4
+2026-01-13 21:21:56,252 | INFO | Command sent: F,5
+2026-01-13 21:21:56,523 | INFO | Command sent: F,4
+2026-01-13 21:21:56,729 | INFO | Command sent: O,4
+2026-01-13 21:21:57,026 | INFO | Command sent: R,3
+2026-01-13 21:21:57,327 | INFO | Command sent: X,0
+2026-01-13 21:21:57,989 | INFO | System stopped
+2026-01-13 21:22:05,640 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 21:22:05,913 | INFO | System started
+2026-01-13 21:22:06,302 | INFO | Command sent: O,0
+2026-01-13 21:22:06,525 | INFO | Command sent: F,0
+2026-01-13 21:22:06,684 | INFO | Command sent: F,4
+2026-01-13 21:22:06,881 | INFO | Command sent: F,5
+2026-01-13 21:22:07,023 | INFO | Command sent: F,4
+2026-01-13 21:22:07,325 | INFO | Command sent: O,4
+2026-01-13 21:22:08,128 | INFO | Command sent: F,2
+2026-01-13 21:22:08,164 | INFO | Command sent: F,1
+2026-01-13 21:22:08,253 | INFO | Command sent: F,0
+2026-01-13 21:22:08,586 | INFO | Command sent: B,0
+2026-01-13 21:22:09,016 | INFO | System stopped
+2026-01-13 21:22:18,152 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 21:22:18,429 | INFO | System started
+2026-01-13 21:22:19,519 | INFO | Command sent: O,0
+2026-01-13 21:22:19,575 | INFO | Command sent: O,4
+2026-01-13 21:22:19,789 | INFO | Command sent: F,4
+2026-01-13 21:22:19,858 | INFO | Command sent: F,5
+2026-01-13 21:22:20,239 | INFO | Command sent: F,4
+2026-01-13 21:22:20,495 | INFO | Command sent: O,4
+2026-01-13 21:22:20,825 | INFO | Command sent: R,3
+2026-01-13 21:22:21,107 | INFO | Command sent: L,1
+2026-01-13 21:22:23,667 | INFO | Command sent: F,5
+2026-01-13 21:22:23,869 | INFO | Command sent: F,4
+2026-01-13 21:22:24,114 | INFO | Command sent: O,4
+2026-01-13 21:22:24,411 | INFO | Command sent: R,3
+2026-01-13 21:22:24,676 | INFO | Command sent: X,0
+2026-01-13 21:22:25,094 | INFO | Command sent: F,0
+2026-01-13 21:22:26,710 | INFO | System stopped
+2026-01-13 21:22:40,022 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 21:22:40,294 | INFO | System started
+2026-01-13 21:22:41,165 | INFO | Command sent: B,0
+2026-01-13 21:22:41,685 | INFO | Command sent: F,5
+2026-01-13 21:22:41,915 | INFO | Command sent: F,4
+2026-01-13 21:22:42,201 | INFO | Command sent: O,4
+2026-01-13 21:22:42,420 | INFO | Command sent: R,3
+2026-01-13 21:22:42,698 | INFO | Command sent: L,1
+2026-01-13 21:22:42,763 | INFO | Command sent: L,0
+2026-01-13 21:22:43,126 | INFO | Command sent: X,0
+2026-01-13 21:22:43,557 | INFO | Command sent: F,0
+2026-01-13 21:22:44,061 | INFO | Command sent: F,1
+2026-01-13 21:22:44,294 | INFO | Command sent: B,4
+2026-01-13 21:22:44,452 | INFO | Command sent: B,1
+2026-01-13 21:22:45,483 | INFO | System stopped
+2026-01-13 21:22:51,358 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 21:22:51,629 | INFO | System started
+2026-01-13 21:22:52,200 | INFO | Command sent: B,0
+2026-01-13 21:22:52,622 | INFO | Command sent: F,5
+2026-01-13 21:22:52,796 | INFO | Command sent: F,4
+2026-01-13 21:22:52,982 | INFO | Command sent: O,4
+2026-01-13 21:22:53,521 | INFO | Command sent: R,3
+2026-01-13 21:22:53,781 | INFO | Command sent: L,1
+2026-01-13 21:22:53,812 | INFO | Command sent: L,0
+2026-01-13 21:22:54,224 | INFO | Command sent: X,0
+2026-01-13 21:22:54,584 | INFO | Command sent: F,0
+2026-01-13 21:22:56,262 | INFO | System stopped
+2026-01-13 21:23:09,281 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 21:23:09,553 | INFO | System started
+2026-01-13 21:23:10,120 | INFO | Command sent: B,2
+2026-01-13 21:23:10,684 | INFO | Command sent: F,5
+2026-01-13 21:23:11,477 | INFO | Command sent: O,4
+2026-01-13 21:23:11,795 | INFO | Command sent: R,3
+2026-01-13 21:23:12,015 | INFO | Command sent: L,0
+2026-01-13 21:23:12,221 | INFO | Command sent: X,0
+2026-01-13 21:23:12,690 | INFO | Command sent: F,0
+2026-01-13 21:23:13,226 | INFO | Command sent: B,4
+2026-01-13 21:24:36,563 | INFO | Command sent: X,0
+2026-01-13 21:24:37,188 | INFO | Command sent: B,0
+2026-01-13 21:24:37,671 | INFO | Command sent: F,5
+2026-01-13 21:24:38,221 | INFO | Command sent: O,4
+2026-01-13 21:24:38,361 | INFO | Command sent: O,5
+2026-01-13 21:24:41,097 | INFO | Command sent: F,5
+2026-01-13 21:24:42,430 | INFO | Command sent: O,4
+2026-01-13 21:24:43,085 | INFO | Command sent: R,3
+2026-01-13 21:24:52,468 | INFO | Command sent: X,0
+2026-01-13 21:25:10,641 | INFO | Command sent: F,5
+2026-01-13 21:25:11,599 | INFO | Command sent: O,4
+2026-01-13 21:25:13,685 | INFO | Command sent: O,0
+2026-01-13 21:25:13,730 | INFO | Command sent: O,4
+2026-01-13 21:25:13,978 | INFO | Command sent: F,5
+2026-01-13 21:25:14,255 | INFO | Command sent: F,4
+2026-01-13 21:25:14,299 | INFO | Command sent: F,3
+2026-01-13 21:25:14,369 | INFO | Command sent: F,2
+2026-01-13 21:25:14,571 | INFO | Command sent: O,1
+2026-01-13 21:25:14,603 | INFO | Command sent: O,0
+2026-01-13 21:25:15,238 | INFO | System stopped
+2026-01-13 21:25:29,676 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 21:25:29,947 | INFO | System started
+2026-01-13 21:25:31,313 | INFO | Command sent: F,0
+2026-01-13 21:25:31,423 | INFO | Command sent: F,4
+2026-01-13 21:25:31,516 | INFO | Command sent: F,5
+2026-01-13 21:25:31,913 | INFO | Command sent: F,4
+2026-01-13 21:25:32,101 | INFO | Command sent: O,4
+2026-01-13 21:25:32,225 | INFO | Command sent: O,3
+2026-01-13 21:25:33,092 | INFO | Command sent: F,4
+2026-01-13 21:25:33,799 | INFO | System stopped
+2026-01-13 21:25:44,086 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 21:25:44,383 | INFO | System started
+2026-01-13 21:25:45,746 | INFO | Command sent: X,0
+2026-01-13 21:25:46,037 | INFO | Command sent: F,5
+2026-01-13 21:25:46,235 | INFO | Command sent: F,4
+2026-01-13 21:25:46,491 | INFO | Command sent: O,4
+2026-01-13 21:25:46,713 | INFO | Command sent: R,0
+2026-01-13 21:25:47,356 | INFO | Command sent: F,5
+2026-01-13 21:25:47,511 | INFO | Command sent: F,2
+2026-01-13 21:25:48,272 | INFO | System stopped
+2026-01-13 21:26:00,546 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 21:26:00,839 | INFO | System started
+2026-01-13 21:26:02,104 | INFO | Command sent: X,0
+2026-01-13 21:26:02,363 | INFO | Command sent: F,5
+2026-01-13 21:26:02,619 | INFO | Command sent: F,4
+2026-01-13 21:26:02,848 | INFO | Command sent: O,4
+2026-01-13 21:26:03,477 | INFO | Command sent: O,2
+2026-01-13 21:26:03,554 | INFO | Command sent: O,1
+2026-01-13 21:26:03,584 | INFO | Command sent: O,2
+2026-01-13 21:26:04,229 | INFO | Command sent: F,4
+2026-01-13 21:26:05,652 | INFO | System stopped
+2026-01-13 21:26:13,514 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 21:26:13,814 | INFO | System started
+2026-01-13 21:26:14,521 | INFO | Command sent: B,1
+2026-01-13 21:26:14,886 | INFO | Command sent: F,5
+2026-01-13 21:26:14,980 | INFO | Command sent: F,4
+2026-01-13 21:26:15,246 | INFO | Command sent: O,4
+2026-01-13 21:26:15,627 | INFO | Command sent: R,2
+2026-01-13 21:26:15,670 | INFO | Command sent: R,1
+2026-01-13 21:26:15,716 | INFO | Command sent: R,0
+2026-01-13 21:26:16,265 | INFO | Command sent: F,0
+2026-01-13 21:26:16,437 | INFO | Command sent: F,4
+2026-01-13 21:26:16,473 | INFO | Command sent: F,5
+2026-01-13 21:26:17,575 | INFO | Command sent: F,4
+2026-01-13 21:26:17,976 | INFO | Command sent: B,0
+2026-01-13 21:26:19,435 | INFO | Command sent: F,5
+2026-01-13 21:26:20,121 | INFO | Command sent: F,4
+2026-01-13 21:26:21,687 | INFO | Command sent: O,4
+2026-01-13 21:26:22,056 | INFO | Command sent: F,5
+2026-01-13 21:26:22,456 | INFO | Command sent: O,4
+2026-01-13 21:26:23,795 | INFO | System stopped
+2026-01-13 21:26:44,314 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 21:26:44,624 | INFO | System started
+2026-01-13 21:26:45,703 | INFO | Command sent: B,0
+2026-01-13 21:26:45,792 | INFO | Command sent: B,5
+2026-01-13 21:26:46,168 | INFO | Command sent: F,5
+2026-01-13 21:26:46,265 | INFO | Command sent: F,4
+2026-01-13 21:26:46,507 | INFO | Command sent: O,4
+2026-01-13 21:26:46,786 | INFO | Command sent: R,1
+2026-01-13 21:26:47,461 | INFO | Command sent: F,5
+2026-01-13 21:26:47,668 | INFO | Command sent: F,4
+2026-01-13 21:26:48,324 | INFO | System stopped
+2026-01-13 21:27:01,807 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 21:27:02,092 | INFO | System started
+2026-01-13 21:27:02,494 | INFO | Command sent: B,0
+2026-01-13 21:27:03,431 | INFO | Command sent: F,5
+2026-01-13 21:27:03,628 | INFO | Command sent: F,4
+2026-01-13 21:27:03,912 | INFO | Command sent: O,4
+2026-01-13 21:27:05,068 | INFO | System stopped
+2026-01-13 21:27:12,350 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 21:27:12,642 | INFO | System started
+2026-01-13 21:27:13,704 | INFO | Command sent: F,0
+2026-01-13 21:27:14,084 | INFO | Command sent: F,5
+2026-01-13 21:27:14,175 | INFO | Command sent: F,4
+2026-01-13 21:27:14,531 | INFO | Command sent: O,4
+2026-01-13 21:27:15,043 | INFO | Command sent: X,0
+2026-01-13 21:27:15,437 | INFO | Command sent: F,1
+2026-01-13 21:27:16,237 | INFO | Command sent: B,4
+2026-01-13 21:29:02,149 | INFO | Command sent: O,4
+2026-01-13 21:29:02,337 | INFO | Command sent: O,5
+2026-01-13 21:29:02,524 | INFO | Command sent: F,5
+2026-01-13 21:29:02,839 | INFO | Command sent: F,4
+2026-01-13 21:29:03,044 | INFO | Command sent: O,4
+2026-01-13 21:29:03,231 | INFO | Command sent: O,3
+2026-01-13 21:29:03,262 | INFO | Command sent: O,2
+2026-01-13 21:29:03,339 | INFO | Command sent: O,1
+2026-01-13 21:29:03,781 | INFO | Command sent: F,5
+2026-01-13 21:29:04,931 | INFO | Command sent: F,4
+2026-01-13 21:29:05,231 | INFO | Command sent: O,4
+2026-01-13 21:29:05,529 | INFO | Command sent: F,4
+2026-01-13 21:29:06,202 | INFO | Command sent: F,5
+2026-01-13 21:29:06,830 | INFO | Command sent: B,1
+2026-01-13 21:29:06,861 | INFO | Command sent: B,0
+2026-01-13 21:29:07,817 | INFO | System stopped
