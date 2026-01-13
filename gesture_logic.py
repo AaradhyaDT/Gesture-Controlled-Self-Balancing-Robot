@@ -1,29 +1,29 @@
 import json
 
-with open("config.json", "r") as f:
-    config = json.load(f)
+with open("config.json") as f:
+    CONFIG = json.load(f)
 
-GESTURE_RIGHT = config["gestures"]["right_hand"]
-GESTURE_LEFT = config["gestures"]["left_hand"]
-
-def gesture_to_cmd(fingers: int) -> str:
-    return GESTURE_RIGHT.get(str(fingers), "S")
-
-def speed_from_fingers(fingers: int) -> int:
-    return GESTURE_LEFT.get(str(fingers), 0)
-
-def count_fingers(landmarks, hand_label) -> int:
+def count_fingers(lm, hand_label):
     tips = [4, 8, 12, 16, 20]
     fingers = []
 
-    # Thumb
+    # Thumb logic based on hand side
     if hand_label == "Right":
-        fingers.append(landmarks[tips[0]].x < landmarks[tips[0]-1].x)
+        fingers.append(1 if lm[4].x < lm[3].x else 0)
     else:
-        fingers.append(landmarks[tips[0]].x > landmarks[tips[0]-1].x)
+        fingers.append(1 if lm[4].x > lm[3].x else 0)
 
     # Other fingers
-    for i in range(1, 5):
-        fingers.append(landmarks[tips[i]].y < landmarks[tips[i]-2].y)
+    for tip in tips[1:]:
+        fingers.append(1 if lm[tip].y < lm[tip - 2].y else 0)
 
-    return fingers.count(True)
+    return fingers
+
+def gesture_to_cmd(fingers):
+    """Return command based on config.json mapping"""
+    total = sum(fingers)
+    return CONFIG["gesture_map"].get(str(total), "0")
+
+def speed_from_fingers(fingers):
+    """Convert finger count to speed (0-255)"""
+    return min(sum(fingers) * 50, 255)

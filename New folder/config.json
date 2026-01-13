@@ -1,0 +1,33 @@
+{
+    "camera": {
+        "index": 0,
+        "width": 640,
+        "height": 360
+    },
+    "window": {
+        "name": "Gesture Control SBR",
+        "max_width": 640,
+        "max_height": 360,
+        "resizable": true,
+        "fullscreen": false
+    },
+    "gestures": {
+        "right_hand": {
+            "0": "S",
+            "1": "F",
+            "2": "L",
+            "3": "R",
+            "4": "B",
+            "5": "S"
+        },
+        "left_hand": {
+            "0": 0.0,
+            "1": 0.2,
+            "2": 0.4,
+            "3": 0.6,
+            "4": 0.8,
+            "5": 1.0
+        }
+    },
+    "serial_port": "COM10"
+}

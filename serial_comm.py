@@ -1,29 +1,36 @@
 import serial
 import time
+import sys
+import json
 
 class SerialComm:
-    def __init__(self, logger, port, baudrate=9600):
+    def __init__(self, logger):
         self.logger = logger
-        self.port = port
-        self.baudrate = baudrate
         self.ser = None
+
+        try:
+            with open("config.json") as f:
+                cfg = json.load(f)
+            self.port = cfg["serial"]["port"]
+            self.baud = cfg["serial"]["baud"]
+        except Exception as e:
+            logger.error(f"Failed to load config.json: {e}")
+            sys.exit(1)
 
     def connect(self):
         try:
-            self.ser = serial.Serial(self.port, self.baudrate, timeout=1)
-            time.sleep(2)  # Arduino reset delay
+            self.ser = serial.Serial(self.port, self.baud, timeout=1)
+            time.sleep(2)
             self.logger.info(f"Serial connected on {self.port}")
         except Exception as e:
-            self.ser = None
-            self.logger.error(f"Serial error on {self.port}: {e}")
+            self.logger.error(f"Serial connection failed: {e}")
+            sys.exit(1)
 
-    def send(self, msg):
+    def send(self, data: str):
         if self.ser and self.ser.is_open:
-            try:
-                self.ser.write((msg + "\n").encode())
-            except Exception as e:
-                self.logger.error(f"Serial write error: {e}")
+            self.ser.write(data.encode())
 
     def close(self):
-        if self.ser and self.ser.is_open:
+        if self.ser:
             self.ser.close()
+            self.logger.info("Serial closed")

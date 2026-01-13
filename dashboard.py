@@ -1,8 +1,13 @@
 import cv2
 
-def draw_dashboard(frame, data):
+def draw_dashboard(frame, data: dict):
+    """Draw a simple info panel on the frame"""
     y = 30
-    for hand, info in data.items():
-        text = f"{hand}: Fingers={info['Fingers']} CMD={info['CMD']} Speed={info['Speed']}"
-        cv2.putText(frame, text, (10, y), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (20,55,20), 2)
+    for key, value in data.items():
+        cv2.putText(frame, f"{key}: {value}",
+                    (30, y),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    1,
+                    (0, 0, 0),
+                    2)
         y += 30

@@ -1,116 +1,92 @@
-import json
 import cv2
-import time
-from collections import deque
+import warnings
+warnings.filterwarnings("ignore", category=UserWarning, module="google.protobuf")
 
-from camera_config import init_camera, setup_window, WINDOW_NAME
-from hand_detector import HandDetector
+from camera_config import init_camera, WINDOW_NAME, enforce_aspect_ratio
 from serial_comm import SerialComm
+from hand_detector import HandDetector
+from gesture_logic import count_fingers, gesture_to_cmd, speed_from_fingers
+from gesture_stability import GestureStability
+from ml_gesture import MLGesture
+from dashboard import draw_dashboard
+from logger_config import get_logger
 
-# ---------------- CONFIG ----------------
-with open("config.json", "r") as f:
-    cfg = json.load(f)
+logger = get_logger()
 
-GESTURE_MAP_RIGHT = cfg["gestures"]["right_hand"]
-SPEED_MAP_LEFT = cfg["gestures"]["left_hand"]
-SERIAL_PORT = cfg["serial_port"]
+serial_comm = SerialComm(logger)
+serial_comm.connect()
 
-# ---------------- LOGGER ----------------
-class Logger:
-    def info(self, msg): print("[INFO]", msg)
-    def error(self, msg): print("[ERROR]", msg)
-
-logger = Logger()
-
-# ---------------- SERIAL ----------------
-possible_ports = [SERIAL_PORT, "COM3", "COM4", "COM5", "COM6",
-                  "COM7", "COM8", "COM9", "COM10", "COM11"]
-
-possible_ports = list(dict.fromkeys(possible_ports))
-serial_comm = None
-
-for port in possible_ports:
-    sc = SerialComm(logger, port)
-    sc.connect()
-    if sc.ser and sc.ser.is_open:
-        serial_comm = sc
-        break
-
-if not serial_comm:
-    logger.error("No serial device found")
-
-# ---------------- CAMERA ----------------
 cap = init_camera()
-setup_window()
+if not cap.isOpened():
+    logger.error("Camera failed")
+    exit(1)
 
 detector = HandDetector()
+stability = GestureStability()
+ml = MLGesture()
 
-# ---------------- STATE ----------------
-prev_cmd = 'S'
-speed = 0.2
-last_send = time.time()
-
-gesture_buffer = deque(maxlen=5)
-SEND_INTERVAL = 0.1  # 100 ms heartbeat
+prev_packet = ""
+speed = 0
 
 logger.info("System started")
 
-# ---------------- MAIN LOOP ----------------
 while True:
     ret, frame = cap.read()
     if not ret:
         continue
 
-    frame = cv2.flip(frame, 1)
-    img_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-    results = detector.detect(img_rgb)
+    imgRGB = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+    result = detector.detect(imgRGB)
 
-    right_cmd = prev_cmd
-    hand_detected = False
+    dashboard_data = {}
+    gesture_cmd = None
 
-    if results.multi_hand_landmarks:
-        hand_detected = True
+    if result.multi_hand_landmarks:
+        hand_data = {}
 
-        # First: LEFT HAND → SPEED
-        for i, hand in enumerate(results.multi_hand_landmarks):
-            label = results.multi_handedness[i].classification[0].label
-            fingers = detector.count_fingers(hand, label)
+        for i, hand in enumerate(result.multi_hand_landmarks):
+            raw_label = result.multi_handedness[i].classification[0].label
+            user_label = "Right" if raw_label == "Left" else "Left"
 
-            if label == "Left":
-                speed = SPEED_MAP_LEFT.get(str(fingers), speed)
-                speed = max(0.2, min(speed, 1.0))
+            fingers = count_fingers(hand.landmark, raw_label)
+            ml_gesture = ml.classify(hand.landmark)
 
-        # Second: RIGHT HAND → COMMAND
-        for i, hand in enumerate(results.multi_hand_landmarks):
-            label = results.multi_handedness[i].classification[0].label
-            fingers = detector.count_fingers(hand, label)
+            if user_label == "Right":
+                cmd = gesture_to_cmd(fingers)
+                stable_cmd = stability.update(cmd)
+                if stable_cmd:
+                    gesture_cmd = stable_cmd
+            else:
+                speed = speed_from_fingers(fingers)
 
-            if label == "Right":
-                cmd = GESTURE_MAP_RIGHT.get(str(fingers), "S")
-                gesture_buffer.append(cmd)
-                right_cmd = max(set(gesture_buffer), key=gesture_buffer.count)
+            hand_data[user_label] = {
+                "Fingers": fingers,
+                "ML Gesture": ml_gesture,
+                "CMD": gesture_to_cmd(fingers) if user_label == "Right" else "-",
+                "Speed": speed if user_label == "Left" else "-"
+            }
 
             detector.draw(frame, hand)
 
-    else:
-        right_cmd = 'S'
-        gesture_buffer.clear()
+        dashboard_data = hand_data
 
-    # Heartbeat send
-    if time.time() - last_send > SEND_INTERVAL:
-        if serial_comm:
-            serial_comm.send(f"{right_cmd},{speed:.2f}")
-        prev_cmd = right_cmd
-        last_send = time.time()
+        if gesture_cmd:
+            speed_level = max(0, min(5, speed // 50))
+            packet = f"{gesture_cmd},{speed_level}"
 
+            if packet != prev_packet:
+                serial_comm.send(packet + "\n")
+                logger.info(f"Command sent: {packet}")
+                prev_packet = packet
+
+    draw_dashboard(frame, dashboard_data)
+    enforce_aspect_ratio()
     cv2.imshow(WINDOW_NAME, frame)
+
     if cv2.waitKey(1) & 0xFF == ord('q'):
         break
 
-# ---------------- CLEANUP ----------------
 cap.release()
-if serial_comm:
-    serial_comm.send("STOP")
-    serial_comm.close()
+serial_comm.close()
 cv2.destroyAllWindows()
 logger.info("System stopped")

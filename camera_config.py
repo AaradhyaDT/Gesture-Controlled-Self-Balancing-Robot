@@ -1,23 +1,54 @@
 import cv2
 import json
 
-WINDOW_NAME = "Gesture Control SBR"
+with open("config.json") as f:
+    CONFIG = json.load(f)
 
-with open("config.json", "r") as f:
-    cfg = json.load(f)
+WINDOW_NAME = "Hand Debug"
+ASPECT_RATIO = 16 / 9
+
+_last_size = None
 
 def init_camera():
-    cam = cfg["camera"]
-    cap = cv2.VideoCapture(cam["index"])
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, cam["width"])
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, cam["height"])
+    cap = cv2.VideoCapture(CONFIG["camera"]["index"])
+
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, CONFIG["camera"]["width"])
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, CONFIG["camera"]["height"])
+
+    cv2.namedWindow(WINDOW_NAME, cv2.WINDOW_NORMAL)
+
+    # Initial window size (16:9)
+    cv2.resizeWindow(
+        WINDOW_NAME,
+        CONFIG["camera"]["width"],
+        CONFIG["camera"]["height"]
+    )
+
     return cap
 
-def setup_window():
-    win = cfg["window"]
-    flags = cv2.WINDOW_NORMAL if win["resizable"] else cv2.WINDOW_AUTOSIZE
-    cv2.namedWindow(WINDOW_NAME, flags)
-    cv2.resizeWindow(WINDOW_NAME, win["max_width"], win["max_height"])
 
-def enforce_aspect_ratio(frame):
-    return frame
+def enforce_aspect_ratio():
+    """
+    Call this ONCE per frame from main loop
+    """
+    global _last_size
+
+    try:
+        _, _, w, h = cv2.getWindowImageRect(WINDOW_NAME)
+    except:
+        return
+
+    if _last_size == (w, h):
+        return
+
+    _last_size = (w, h)
+
+    expected_h = int(w / ASPECT_RATIO)
+    expected_w = int(h * ASPECT_RATIO)
+
+    # Decide which dimension user changed
+    if abs(expected_h - h) > abs(expected_w - w):
+        cv2.resizeWindow(WINDOW_NAME, w, expected_h)
+    else:
+        cv2.resizeWindow(WINDOW_NAME, expected_w, h)
+

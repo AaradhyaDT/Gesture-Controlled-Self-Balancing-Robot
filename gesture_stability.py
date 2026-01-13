@@ -1,13 +1,15 @@
+from collections import deque
+import json
+
+with open("config.json") as f:
+    CONFIG = json.load(f)
+
 class GestureStability:
-    def __init__(self, buffer_size=5):
-        self.buffer_size = buffer_size
-        self.buffer = []
+    def __init__(self):
+        self.buffer = deque(maxlen=CONFIG["stability_frames"])
 
     def update(self, cmd):
         self.buffer.append(cmd)
-        if len(self.buffer) > self.buffer_size:
-            self.buffer.pop(0)
-
-        if all(x == self.buffer[0] for x in self.buffer):
-            return self.buffer[0]
+        if self.buffer.count(cmd) == len(self.buffer):
+            return cmd
         return None
