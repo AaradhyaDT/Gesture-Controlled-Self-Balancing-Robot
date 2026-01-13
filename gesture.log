@@ -709,3 +709,22 @@
 2026-01-13 22:26:51,268 | INFO | Command sent: X,1
 2026-01-13 22:26:53,251 | INFO | Command sent: B,5
 2026-01-13 22:26:54,172 | INFO | System stopped
+2026-01-13 22:27:21,291 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 22:27:21,599 | INFO | System started
+2026-01-13 22:27:22,763 | INFO | Command sent: L,5
+2026-01-13 22:27:22,988 | INFO | Command sent: F,2
+2026-01-13 22:27:23,127 | INFO | Command sent: F,5
+2026-01-13 22:27:23,533 | INFO | Command sent: O,4
+2026-01-13 22:27:23,565 | INFO | Command sent: O,2
+2026-01-13 22:27:23,628 | INFO | Command sent: O,3
+2026-01-13 22:27:24,196 | INFO | Command sent: R,3
+2026-01-13 22:27:25,330 | INFO | Command sent: O,2
+2026-01-13 22:27:25,709 | INFO | Command sent: O,3
+2026-01-13 22:27:26,463 | INFO | Command sent: O,2
+2026-01-13 22:27:26,797 | INFO | Command sent: F,2
+2026-01-13 22:27:27,014 | INFO | Command sent: O,2
+2026-01-13 22:27:27,468 | INFO | Command sent: B,2
+2026-01-13 22:27:27,790 | INFO | Command sent: R,2
+2026-01-13 22:27:28,210 | INFO | Command sent: F,5
+2026-01-13 22:27:28,469 | INFO | Command sent: F,3
+2026-01-13 22:27:29,279 | INFO | System stopped
