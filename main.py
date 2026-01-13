@@ -1,5 +1,7 @@
 import cv2
+import json
 import warnings
+import os
 warnings.filterwarnings("ignore", category=UserWarning, module="google.protobuf")
 
 from camera_config import init_camera, WINDOW_NAME, enforce_aspect_ratio
@@ -13,14 +15,37 @@ from logger_config import get_logger
 
 logger = get_logger()
 
-serial_comm = SerialComm(logger)
-serial_comm.connect()
+# ----------------------------
+# Load configuration
+# ----------------------------
+CONFIG_FILE = "config.json"
+config = {}
+if os.path.exists(CONFIG_FILE):
+    try:
+        with open(CONFIG_FILE, "r") as f:
+            config = json.load(f)
+    except Exception as e:
+        logger.warning(f"Failed to load {CONFIG_FILE}: {e}")
+else:
+    logger.warning(f"{CONFIG_FILE} not found. Using defaults.")
 
+# ----------------------------
+# Initialize Serial / Bluetooth
+# ----------------------------
+serial_comm = SerialComm(logger)
+serial_comm.connect(config)
+
+# ----------------------------
+# Initialize Camera
+# ----------------------------
 cap = init_camera()
 if not cap.isOpened():
     logger.error("Camera failed")
     exit(1)
 
+# ----------------------------
+# Initialize Hand Detection and ML
+# ----------------------------
 detector = HandDetector()
 stability = GestureStability()
 ml = MLGesture()
@@ -30,6 +55,9 @@ speed = 0
 
 logger.info("System started")
 
+# ----------------------------
+# Main Loop
+# ----------------------------
 while True:
     ret, frame = cap.read()
     if not ret:
@@ -74,6 +102,7 @@ while True:
             speed_level = max(0, min(5, speed // 50))
             packet = f"{gesture_cmd},{speed_level}"
 
+            # Send packet only if changed
             if packet != prev_packet:
                 serial_comm.send(packet + "\n")
                 logger.info(f"Command sent: {packet}")
@@ -86,6 +115,9 @@ while True:
     if cv2.waitKey(1) & 0xFF == ord('q'):
         break
 
+# ----------------------------
+# Cleanup
+# ----------------------------
 cap.release()
 serial_comm.close()
 cv2.destroyAllWindows()
