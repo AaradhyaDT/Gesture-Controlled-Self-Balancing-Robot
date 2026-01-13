@@ -543,3 +543,169 @@
 2026-01-13 21:45:14,822 | INFO | Command sent: F,2
 2026-01-13 21:45:15,147 | INFO | Command sent: O,2
 2026-01-13 21:45:17,529 | INFO | System stopped
+2026-01-13 22:05:46,069 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 22:05:46,457 | INFO | System started
+2026-01-13 22:06:03,751 | INFO | System stopped
+2026-01-13 22:07:48,795 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 22:07:49,150 | INFO | System started
+2026-01-13 22:07:56,261 | INFO | Command sent: F,2
+2026-01-13 22:07:56,760 | INFO | Command sent: F,5
+2026-01-13 22:07:56,870 | INFO | Command sent: F,4
+2026-01-13 22:07:57,387 | INFO | Command sent: F,5
+2026-01-13 22:07:57,874 | INFO | Command sent: F,4
+2026-01-13 22:07:58,206 | INFO | Command sent: O,4
+2026-01-13 22:07:58,972 | INFO | System stopped
+2026-01-13 22:20:03,756 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 22:20:04,141 | INFO | System started
+2026-01-13 22:20:05,363 | INFO | Command sent: X,1
+2026-01-13 22:20:05,952 | INFO | Command sent: F,5
+2026-01-13 22:20:06,132 | INFO | Command sent: F,4
+2026-01-13 22:20:06,320 | INFO | Command sent: O,4
+2026-01-13 22:20:06,591 | INFO | Command sent: R,3
+2026-01-13 22:20:06,697 | INFO | Command sent: R,4
+2026-01-13 22:20:06,729 | INFO | Command sent: R,2
+2026-01-13 22:20:07,308 | INFO | Command sent: F,4
+2026-01-13 22:20:07,559 | INFO | Command sent: F,5
+2026-01-13 22:20:08,752 | INFO | Command sent: F,4
+2026-01-13 22:20:10,402 | INFO | Command sent: O,4
+2026-01-13 22:20:10,869 | INFO | Command sent: F,4
+2026-01-13 22:20:11,296 | INFO | Command sent: O,4
+2026-01-13 22:20:11,560 | INFO | Command sent: R,2
+2026-01-13 22:20:11,592 | INFO | Command sent: R,1
+2026-01-13 22:20:12,003 | INFO | Command sent: X,0
+2026-01-13 22:20:12,258 | INFO | Command sent: L,3
+2026-01-13 22:20:12,629 | INFO | Command sent: R,4
+2026-01-13 22:20:12,662 | INFO | Command sent: R,3
+2026-01-13 22:20:12,770 | INFO | Command sent: R,2
+2026-01-13 22:20:12,972 | INFO | Command sent: O,1
+2026-01-13 22:20:13,285 | INFO | Command sent: F,5
+2026-01-13 22:20:13,487 | INFO | Command sent: F,4
+2026-01-13 22:20:14,398 | INFO | System stopped
+2026-01-13 22:20:59,960 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 22:21:00,334 | INFO | System started
+2026-01-13 22:21:01,409 | INFO | Command sent: O,5
+2026-01-13 22:21:01,469 | INFO | Command sent: O,4
+2026-01-13 22:21:01,532 | INFO | Command sent: O,3
+2026-01-13 22:21:01,565 | INFO | Command sent: O,2
+2026-01-13 22:21:01,816 | INFO | Command sent: F,5
+2026-01-13 22:21:02,330 | INFO | Command sent: F,4
+2026-01-13 22:21:03,825 | INFO | Command sent: F,1
+2026-01-13 22:21:03,858 | INFO | Command sent: F,0
+2026-01-13 22:21:03,997 | INFO | Command sent: F,1
+2026-01-13 22:21:04,169 | INFO | Command sent: F,2
+2026-01-13 22:21:04,204 | INFO | Command sent: F,3
+2026-01-13 22:21:04,403 | INFO | Command sent: F,4
+2026-01-13 22:21:04,436 | INFO | Command sent: F,5
+2026-01-13 22:21:04,928 | INFO | Command sent: F,4
+2026-01-13 22:21:05,994 | INFO | System stopped
+2026-01-13 22:22:41,458 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 22:22:41,827 | INFO | System started
+2026-01-13 22:22:42,543 | INFO | Command sent: X,0
+2026-01-13 22:22:42,640 | INFO | Command sent: X,1
+2026-01-13 22:22:42,890 | INFO | Command sent: F,5
+2026-01-13 22:22:43,342 | INFO | Command sent: F,4
+2026-01-13 22:22:43,372 | INFO | Command sent: F,3
+2026-01-13 22:22:43,652 | INFO | Command sent: O,1
+2026-01-13 22:22:43,739 | INFO | Command sent: O,2
+2026-01-13 22:22:43,779 | INFO | Command sent: O,3
+2026-01-13 22:22:44,682 | INFO | Command sent: O,5
+2026-01-13 22:22:44,872 | INFO | Command sent: F,3
+2026-01-13 22:22:45,420 | INFO | Command sent: O,2
+2026-01-13 22:22:45,453 | INFO | Command sent: O,3
+2026-01-13 22:22:45,653 | INFO | Command sent: F,3
+2026-01-13 22:22:45,903 | INFO | Command sent: R,2
+2026-01-13 22:22:46,264 | INFO | Command sent: O,3
+2026-01-13 22:22:46,451 | INFO | Command sent: O,4
+2026-01-13 22:22:46,726 | INFO | Command sent: R,4
+2026-01-13 22:22:47,067 | INFO | Command sent: F,4
+2026-01-13 22:22:47,354 | INFO | Command sent: B,4
+2026-01-13 22:22:47,763 | INFO | Command sent: B,5
+2026-01-13 22:22:48,499 | INFO | Command sent: B,0
+2026-01-13 22:22:48,768 | INFO | Command sent: F,0
+2026-01-13 22:22:49,212 | INFO | Command sent: F,2
+2026-01-13 22:22:49,241 | INFO | Command sent: F,4
+2026-01-13 22:22:49,465 | INFO | Command sent: O,5
+2026-01-13 22:22:49,509 | INFO | Command sent: O,4
+2026-01-13 22:22:49,575 | INFO | Command sent: O,5
+2026-01-13 22:22:49,652 | INFO | Command sent: O,3
+2026-01-13 22:22:49,873 | INFO | Command sent: R,3
+2026-01-13 22:22:50,341 | INFO | Command sent: R,4
+2026-01-13 22:22:50,656 | INFO | Command sent: L,2
+2026-01-13 22:22:52,011 | INFO | Command sent: L,3
+2026-01-13 22:22:52,607 | INFO | Command sent: R,4
+2026-01-13 22:22:52,650 | INFO | Command sent: R,3
+2026-01-13 22:22:52,904 | INFO | Command sent: R,4
+2026-01-13 22:22:54,149 | INFO | System stopped
+2026-01-13 22:23:59,253 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 22:23:59,602 | INFO | System started
+2026-01-13 22:24:00,501 | INFO | Command sent: B,0
+2026-01-13 22:24:00,920 | INFO | Command sent: F,5
+2026-01-13 22:24:01,611 | INFO | Command sent: F,4
+2026-01-13 22:24:01,831 | INFO | Command sent: O,4
+2026-01-13 22:24:02,159 | INFO | Command sent: R,3
+2026-01-13 22:24:02,700 | INFO | Command sent: B,0
+2026-01-13 22:24:03,415 | INFO | Command sent: F,1
+2026-01-13 22:24:03,809 | INFO | Command sent: B,0
+2026-01-13 22:24:03,900 | INFO | Command sent: B,1
+2026-01-13 22:24:03,935 | INFO | Command sent: B,4
+2026-01-13 22:24:03,996 | INFO | Command sent: B,5
+2026-01-13 22:24:04,265 | INFO | Command sent: B,3
+2026-01-13 22:24:04,309 | INFO | Command sent: B,4
+2026-01-13 22:24:04,361 | INFO | Command sent: B,3
+2026-01-13 22:24:04,416 | INFO | Command sent: B,2
+2026-01-13 22:24:04,572 | INFO | Command sent: B,0
+2026-01-13 22:24:04,755 | INFO | Command sent: B,1
+2026-01-13 22:24:04,854 | INFO | Command sent: B,2
+2026-01-13 22:24:05,267 | INFO | Command sent: F,5
+2026-01-13 22:24:05,329 | INFO | Command sent: F,4
+2026-01-13 22:24:05,424 | INFO | Command sent: F,3
+2026-01-13 22:24:05,925 | INFO | Command sent: L,2
+2026-01-13 22:24:06,349 | INFO | Command sent: F,5
+2026-01-13 22:24:06,556 | INFO | Command sent: F,4
+2026-01-13 22:24:06,756 | INFO | Command sent: O,4
+2026-01-13 22:24:07,023 | INFO | Command sent: R,4
+2026-01-13 22:24:07,405 | INFO | Command sent: R,3
+2026-01-13 22:24:08,094 | INFO | System stopped
+2026-01-13 22:25:19,288 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 22:25:19,634 | INFO | System started
+2026-01-13 22:25:20,185 | INFO | Command sent: X,0
+2026-01-13 22:25:21,728 | INFO | System stopped
+2026-01-13 22:26:29,572 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 22:26:29,950 | INFO | System started
+2026-01-13 22:26:30,671 | INFO | Command sent: X,0
+2026-01-13 22:26:30,733 | INFO | Command sent: X,1
+2026-01-13 22:26:31,187 | INFO | Command sent: F,5
+2026-01-13 22:26:32,052 | INFO | Command sent: R,2
+2026-01-13 22:26:32,449 | INFO | Command sent: B,0
+2026-01-13 22:26:33,267 | INFO | System stopped
+2026-01-13 22:26:41,547 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 22:26:41,859 | INFO | System started
+2026-01-13 22:26:42,279 | INFO | Command sent: X,0
+2026-01-13 22:26:42,616 | INFO | Command sent: R,1
+2026-01-13 22:26:42,913 | INFO | Command sent: F,5
+2026-01-13 22:26:43,286 | INFO | Command sent: F,4
+2026-01-13 22:26:43,543 | INFO | Command sent: O,4
+2026-01-13 22:26:43,972 | INFO | Command sent: R,3
+2026-01-13 22:26:44,446 | INFO | Command sent: B,2
+2026-01-13 22:26:44,667 | INFO | Command sent: F,1
+2026-01-13 22:26:44,699 | INFO | Command sent: F,2
+2026-01-13 22:26:44,903 | INFO | Command sent: F,3
+2026-01-13 22:26:45,122 | INFO | Command sent: F,5
+2026-01-13 22:26:45,371 | INFO | Command sent: F,4
+2026-01-13 22:26:47,116 | INFO | Command sent: O,4
+2026-01-13 22:26:47,385 | INFO | Command sent: B,1
+2026-01-13 22:26:47,462 | INFO | Command sent: B,0
+2026-01-13 22:26:47,759 | INFO | Command sent: B,1
+2026-01-13 22:26:47,804 | INFO | Command sent: B,2
+2026-01-13 22:26:47,844 | INFO | Command sent: B,3
+2026-01-13 22:26:48,057 | INFO | Command sent: B,5
+2026-01-13 22:26:48,287 | INFO | Command sent: F,4
+2026-01-13 22:26:48,318 | INFO | Command sent: F,3
+2026-01-13 22:26:49,291 | INFO | Command sent: B,0
+2026-01-13 22:26:49,579 | INFO | Command sent: F,4
+2026-01-13 22:26:50,002 | INFO | Command sent: R,3
+2026-01-13 22:26:50,231 | INFO | Command sent: O,3
+2026-01-13 22:26:50,296 | INFO | Command sent: O,2
+2026-01-13 22:26:51,268 | INFO | Command sent: X,1
+2026-01-13 22:26:53,251 | INFO | Command sent: B,5
+2026-01-13 22:26:54,172 | INFO | System stopped

@@ -2,31 +2,51 @@ import cv2
 
 def draw_dashboard(frame, data: dict):
     """
-    Draw a readable dashboard on the frame with dynamic font size
-    and spacing, handling nested dictionaries.
+    Draw dashboard with selective info:
+    - Left hand: show all keys, but only 'speed' is mandatory; ignore 'CMD'
+    - Right hand: show all keys, but only 'CMD' is mandatory; ignore 'speed'
     """
-    height, width = frame.shape[:2]
-    
-    # Font settings (scale with frame height)
-    font = cv2.FONT_HERSHEY_SIMPLEX
-    font_scale = max(.8, height / 800 * .8)  # larger for bigger frames
-    thickness = 2
-    line_spacing = int(height * 0.05)  # 5% of frame height between lines
-    
-    # Starting position
-    x = int(width * 0.01)  # 1% margin from left
-    y = int(height * 0.05) # 5% margin from top
-    
-    def draw_item(key, value, x_offset=0):
-        nonlocal y
-        if isinstance(value, dict):
-            cv2.putText(frame, f"{key}:", (x + x_offset, y), font, font_scale, (0, 0, 0), thickness)
-            y += line_spacing
-            for subkey, subval in value.items():
-                draw_item(subkey, subval, x_offset + int(width * 0.03))  # indent nested items
-        else:
-            cv2.putText(frame, f"{key}: {value}", (x + x_offset, y), font, font_scale, (0, 0, 0), thickness)
-            y += line_spacing
-    
-    for key, value in data.items():
-        draw_item(key, value)
+    h, w = frame.shape[:2]
+
+    font = cv2.FONT_HERSHEY_DUPLEX
+    scale = max(0.3, h / 800 * 0.8)
+    thickness = 1
+    line_h = int(h * 0.05)
+
+    x = int(w * 0.01)
+    y = int(h * 0.06)
+
+    for hand, values in data.items():
+        if not isinstance(values, dict):
+            continue
+
+        filtered_values = {}
+        for k, v in values.items():
+            if hand.lower() == "left" and k.lower() == "cmd":
+                continue  # skip CMD for left hand
+            if hand.lower() == "right" and k.lower() == "speed":
+                continue  # skip speed for right hand
+            filtered_values[k] = v
+
+        if not filtered_values:
+            continue
+
+        # Build text
+        parts = [hand]
+        for k, v in filtered_values.items():
+            parts.append(f"{k}: {v}")
+        text = " | ".join(parts)
+
+        # Draw text
+        cv2.putText(
+            frame,
+            text,
+            (x, y),
+            font,
+            scale,
+            (0, 0, 0),
+            thickness,
+            cv2.LINE_AA
+        )
+
+        y += line_h
