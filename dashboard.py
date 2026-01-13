@@ -1,52 +1,64 @@
 import cv2
 
-def draw_dashboard(frame, data: dict):
-    """
-    Draw dashboard with selective info:
-    - Left hand: show all keys, but only 'speed' is mandatory; ignore 'CMD'
-    - Right hand: show all keys, but only 'CMD' is mandatory; ignore 'speed'
-    """
+def draw_dashboard(frame, data, calibrate_mode=False):
     h, w = frame.shape[:2]
 
-    font = cv2.FONT_HERSHEY_DUPLEX
-    scale = max(0.3, h / 800 * 0.8)
-    thickness = 1
-    line_h = int(h * 0.05)
+    font = cv2.FONT_HERSHEY_SIMPLEX
+    scale = max(0.7, h / 900)
+    thickness = 2
+    line_h = int(h * 0.06)
 
-    x = int(w * 0.01)
-    y = int(h * 0.06)
+    x = int(w * 0.02)
+    y = int(h * 0.08)
 
     for hand, values in data.items():
-        if not isinstance(values, dict):
-            continue
+        # Header
+        header = f"{hand} HAND"
+        cv2.putText(frame, header, (x, y), font, scale, (0,0,0), thickness+2)
+        cv2.putText(frame, header, (x, y), font, scale, (255,255,255), thickness)
+        y += int(line_h * 0.7)
 
-        filtered_values = {}
-        for k, v in values.items():
-            if hand.lower() == "left" and k.lower() == "cmd":
-                continue  # skip CMD for left hand
-            if hand.lower() == "right" and k.lower() == "speed":
-                continue  # skip speed for right hand
-            filtered_values[k] = v
+        # Gesture
+        gesture = values.get("Gesture", "-")
+        conf = values.get("Confidence", 0.0)
 
-        if not filtered_values:
-            continue
+        text = f"Gesture: {gesture}"
+        cv2.putText(frame, text, (x, y), font, scale, (255,255,255), thickness)
+        y += int(line_h * 0.6)
 
-        # Build text
-        parts = [hand]
-        for k, v in filtered_values.items():
-            parts.append(f"{k}: {v}")
-        text = " | ".join(parts)
+        # Confidence bar
+        bar_w = int(w * 0.25)
+        filled = int(bar_w * min(conf, 1.0))
 
-        # Draw text
-        cv2.putText(
-            frame,
-            text,
-            (x, y),
-            font,
-            scale,
-            (0, 0, 0),
-            thickness,
-            cv2.LINE_AA
-        )
+        bar_y1 = y
+        bar_y2 = y + 18
+
+        cv2.rectangle(frame, (x, bar_y1), (x + bar_w, bar_y2), (80,80,80), 1)
+        cv2.rectangle(frame, (x, bar_y1), (x + filled, bar_y2), (0,255,0), -1)
+
+        conf_text = f"{conf:.2f}"
+        cv2.putText(frame, conf_text, (x + bar_w + 10, bar_y2),
+                    font, scale * 0.7, (255,255,255), 1)
 
         y += line_h
+
+        # CMD / Speed
+        cmd = values.get("CMD", "-")
+        speed = values.get("Speed", "-")
+
+        cv2.putText(frame, f"CMD: {cmd}", (x, y),
+                    font, scale, (255,255,255), thickness)
+        y += int(line_h * 0.8)
+
+        cv2.putText(frame, f"Speed: {speed}", (x, y),
+                    font, scale, (255,255,255), thickness)
+
+        y += int(line_h * 1.2)
+
+    # Calibration indicator
+    if calibrate_mode:
+        txt = "CALIBRATION MODE ACTIVE"
+        cv2.putText(frame, txt, (int(w*0.3), int(h*0.95)),
+                    font, scale, (0,0,255), thickness+2)
+        cv2.putText(frame, txt, (int(w*0.3), int(h*0.95)),
+                    font, scale, (255,255,255), thickness)
