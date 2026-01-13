@@ -162,3 +162,10 @@
 2026-01-13 22:49:40,488 | INFO | Command sent: L,3
 2026-01-13 22:49:40,535 | INFO | Command sent: L,2
 2026-01-13 22:49:42,036 | INFO | System stopped
+2026-01-13 22:51:43,608 | ERROR | Failed to connect to COM10: could not open port 'COM10': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
+2026-01-13 22:51:43,994 | INFO | System started
+2026-01-13 22:51:44,939 | INFO | Command sent: O,0
+2026-01-13 22:51:45,299 | INFO | Command sent: X,4
+2026-01-13 22:51:47,221 | INFO | Command sent: X,0
+2026-01-13 22:51:47,474 | INFO | Command sent: F,5
+2026-01-13 22:51:48,735 | INFO | System stopped
