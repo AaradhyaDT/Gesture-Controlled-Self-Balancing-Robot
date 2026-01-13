@@ -26,7 +26,6 @@ def init_camera():
 
     return cap
 
-
 def enforce_aspect_ratio():
     """
     Call this ONCE per frame from main loop
