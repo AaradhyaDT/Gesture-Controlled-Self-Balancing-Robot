@@ -2,6 +2,7 @@ import cv2
 import json
 import warnings
 import os
+
 warnings.filterwarnings("ignore", category=UserWarning, module="google.protobuf")
 
 from camera_config import init_camera, WINDOW_NAME, enforce_aspect_ratio
@@ -20,6 +21,7 @@ logger = get_logger()
 # ----------------------------
 CONFIG_FILE = "config.json"
 config = {}
+
 if os.path.exists(CONFIG_FILE):
     try:
         with open(CONFIG_FILE, "r") as f:
@@ -44,7 +46,7 @@ if not cap.isOpened():
     exit(1)
 
 # ----------------------------
-# Initialize Hand Detection and ML
+# Initialize Hand Detection & Logic
 # ----------------------------
 detector = HandDetector()
 stability = GestureStability()
@@ -73,12 +75,25 @@ while True:
         hand_data = {}
 
         for i, hand in enumerate(result.multi_hand_landmarks):
+            # MediaPipe handedness
             raw_label = result.multi_handedness[i].classification[0].label
+
+            # Flip for user perspective
             user_label = "Right" if raw_label == "Left" else "Left"
 
+            # ----------------------------
+            # Finger-based logic (existing)
+            # ----------------------------
             fingers = count_fingers(hand.landmark, raw_label)
+
+            # ----------------------------
+            # ML Gesture recognition (NEW, robust)
+            # ----------------------------
             ml_gesture = ml.classify(hand.landmark)
 
+            # ----------------------------
+            # Role separation
+            # ----------------------------
             if user_label == "Right":
                 cmd = gesture_to_cmd(fingers)
                 stable_cmd = stability.update(cmd)
@@ -87,6 +102,9 @@ while True:
             else:
                 speed = speed_from_fingers(fingers)
 
+            # ----------------------------
+            # Dashboard data
+            # ----------------------------
             hand_data[user_label] = {
                 "Fingers": fingers,
                 "ML Gesture": ml_gesture,
@@ -98,21 +116,26 @@ while True:
 
         dashboard_data = hand_data
 
+        # ----------------------------
+        # Send serial packet (only if changed)
+        # ----------------------------
         if gesture_cmd:
             speed_level = max(0, min(5, speed // 50))
             packet = f"{gesture_cmd},{speed_level}"
 
-            # Send packet only if changed
             if packet != prev_packet:
                 serial_comm.send(packet + "\n")
                 logger.info(f"Command sent: {packet}")
                 prev_packet = packet
 
+    # ----------------------------
+    # UI
+    # ----------------------------
     draw_dashboard(frame, dashboard_data)
     enforce_aspect_ratio()
     cv2.imshow(WINDOW_NAME, frame)
 
-    if cv2.waitKey(1) & 0xFF == ord('q'):
+    if cv2.waitKey(1) & 0xFF == ord("q"):
         break
 
 # ----------------------------

@@ -1,72 +1,68 @@
 import math
 
 class MLGesture:
-    """Fast rule-based gesture classifier using hand landmarks (both hands supported)"""
+    """Robust gesture classifier for BOTH hands using MediaPipe landmarks"""
 
-    def get_fingers(self, lm, hand_label="Right"):
+    @staticmethod
+    def _dist(a, b):
+        return (a.x - b.x) ** 2 + (a.y - b.y) ** 2
+
+    def get_fingers(self, lm):
         """
-        Returns [thumb, index, middle, ring, pinky] as 1=extended, 0=folded
-        lm: list of 21 landmarks from MediaPipe
-        hand_label: "Right" or "Left"
+        Returns [thumb, index, middle, ring, pinky]
+        1 = extended, 0 = folded
         """
+
         fingers = []
 
-        # Thumb: check direction relative to hand MCP
-        if hand_label.lower() == "right":
-            fingers.append(1 if lm[4].x > lm[2].x else 0)
-        else:  # left hand
-            fingers.append(1 if lm[4].x < lm[2].x else 0)
+        wrist = lm[0]
 
-        # Other fingers: tip y < pip y => extended
-        fingers.append(1 if lm[8].y < lm[6].y else 0)   # index
-        fingers.append(1 if lm[12].y < lm[10].y else 0) # middle
-        fingers.append(1 if lm[16].y < lm[14].y else 0) # ring
-        fingers.append(1 if lm[20].y < lm[18].y else 0) # pinky
+        # ---- THUMB (distance-based, works for both hands) ----
+        thumb_tip = lm[4]
+        thumb_mcp = lm[2]
+
+        thumb_extended = self._dist(wrist, thumb_tip) > self._dist(wrist, thumb_mcp)
+        fingers.append(1 if thumb_extended else 0)
+
+        # ---- OTHER FINGERS (vertical test) ----
+        fingers.append(1 if lm[8].y  < lm[6].y  else 0)   # index
+        fingers.append(1 if lm[12].y < lm[10].y else 0)   # middle
+        fingers.append(1 if lm[16].y < lm[14].y else 0)   # ring
+        fingers.append(1 if lm[20].y < lm[18].y else 0)   # pinky
 
         return fingers
 
-    def classify(self, lm, hand_label="Right"):
-        """
-        Classify gesture based on landmarks.
-        lm: list of 21 landmarks
-        hand_label: "Right" or "Left"
-        Returns: string gesture name
-        """
-        fingers = self.get_fingers(lm, hand_label)
-        t, i, m, r, p = fingers
+    def classify(self, lm):
+        fingers = self.get_fingers(lm)
 
-        # OPEN PALM: all fingers extended
+        # ---- FAST PATTERN MATCHING ----
         if fingers == [1, 1, 1, 1, 1]:
             return "OPEN_PALM"
 
-        # FIST: all fingers folded
-        elif fingers == [0, 0, 0, 0, 0]:
+        if fingers == [0, 0, 0, 0, 0]:
             return "FIST"
 
-        # PEACE: index & middle extended, others folded
-        elif fingers == [0, 1, 1, 0, 0]:
+        if fingers == [0, 1, 1, 0, 0]:
             return "PEACE"
+        
+        # THUMBS DOWN
+        if fingers == [1, 0, 0, 0, 0] and lm[4].y > lm[0].y:
+            return "THUMBS_DOWN"
 
-        # THUMB_UP: thumb extended, others folded
-        elif fingers == [1, 0, 0, 0, 0]:
+        if fingers == [1, 0, 0, 0, 0]:
             return "THUMB_UP"
 
-        # ROCK_SIGN: index & pinky extended, others folded
-        elif fingers == [0, 1, 0, 0, 1]:
+        if fingers == [0, 1, 0, 0, 1]:
             return "ROCK_SIGN"
 
-        # CALL_ME: thumb & pinky extended, others folded
-        elif fingers == [1, 0, 0, 0, 1]:
+        if fingers == [1, 0, 0, 0, 1]:
             return "CALL_ME"
 
-        # POINTING: index extended, others folded
-        elif fingers == [0, 1, 0, 0, 0]:
+        if fingers == [0, 1, 0, 0, 0]:
             return "POINTING"
 
-        # OK gesture: thumb tip touches index tip (squared distance for speed)
-        dx = lm[4].x - lm[8].x
-        dy = lm[4].y - lm[8].y
-        if dx*dx + dy*dy < 0.0025:  # distance < 0.05
+        # ---- OK gesture (thumb touching index) ----
+        if self._dist(lm[4], lm[8]) < 0.002:
             return "OK"
 
         return "UNKNOWN"
