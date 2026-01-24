@@ -6,100 +6,204 @@ SBR_Arduino_Test.ino
 #include <MPU6050.h>
 #include <SoftwareSerial.h>
 
+/* =================== PIN CONFIG =================== */
+#define BT_RX 2
+#define BT_TX 3
+
+#define M1_PWM 5
+#define M1_DIR 4
+#define M2_PWM 6
+#define M2_DIR 7
+
+/* =================== OBJECTS =================== */
 MPU6050 mpu;
+SoftwareSerial bt(BT_RX, BT_TX);
 
-// HC-05 Bluetooth
-SoftwareSerial bt(10, 11); // RX, TX
+/* =================== PID GAINS =================== */
+float Kp = 45.0;
+float Ki = 1.0;
+float Kd = 0.6;
+float Kff = 3.0;
 
-// Raw sensor values
-int16_t ax, ay, az;
-int16_t gx, gy, gz;
+/* =================== CONTROL =================== */
+float angle = 0, gyroRate = 0;
+float error = 0, prevError = 0, integral = 0;
+float output = 0;
 
-// Smoothed accelerometer values
-float ax_f = 0, ay_f = 0, az_f = 0;
+/* =================== TIMING =================== */
+unsigned long lastLoop = 0;
+const float loopDT = 0.004;   // 250 Hz fast loop
 
-// Angle calculation
-float angleX = 0;
-unsigned long lastTime = 0;
-
-// Complementary filter constant
-const float alpha = 0.96;
-
-// Command handling
+/* =================== COMMAND STATE =================== */
 char cmd = 'S';
 int speedLevel = 0;
+unsigned long lastCmdTime = 0;
+const unsigned long CMD_TIMEOUT = 250;  // auto reset if no gesture
+
+/* =================== MPU =================== */
+int16_t ax, ay, az, gx, gy, gz;
+float accAngle = 0;
+
+/* =================== SPEED MAP =================== */
+const int speedTable[6] = {0, 40, 70, 100, 140, 180};
+
+/* ================================================= */
 
 void setup() {
-  Serial.begin(9600);
+  Serial.begin(115200);
   bt.begin(9600);
+
+  pinMode(M1_PWM, OUTPUT);
+  pinMode(M1_DIR, OUTPUT);
+  pinMode(M2_PWM, OUTPUT);
+  pinMode(M2_DIR, OUTPUT);
 
   Wire.begin();
   mpu.initialize();
 
-  if (!mpu.testConnection()) {
-    Serial.println("MPU6050 connection failed!");
-    while (1);
-  }
+  Serial.println("MPU6050 connected successfully");
+  delay(1500);
 
-  Serial.println("MPU6050 ready");
-  lastTime = millis();
+  calibrateMPU();
+
+  lastLoop = micros();
 }
+
+/* ================================================= */
 
 void loop() {
-  // ----------------------------
-  // Read MPU6050
-  // ----------------------------
-  mpu.getMotion6(&ax, &ay, &az, &gx, &gy, &gz);
+  unsigned long now = micros();
+  if ((now - lastLoop) >= (loopDT * 1000000)) {
+    lastLoop = now;
 
-  // Convert accelerometer to g
-  float ax_g = ax / 16384.0;
-  float ay_g = ay / 16384.0;
-  float az_g = az / 16384.0;
+    readMPU();
+    readBluetooth();
+    applyPID();
+    driveMotors();
 
-  // Low-pass filter (noise reduction)
-  ax_f = 0.9 * ax_f + 0.1 * ax_g;
-  ay_f = 0.9 * ay_f + 0.1 * ay_g;
-  az_f = 0.9 * az_f + 0.1 * az_g;
-
-  // ----------------------------
-  // Angle calculation
-  // ----------------------------
-  float accAngleX = atan2(ay_f, az_f) * 180 / PI;
-
-  unsigned long now = millis();
-  float dt = (now - lastTime) / 1000.0;
-  lastTime = now;
-
-  float gyroRateX = gx / 131.0; // deg/sec
-
-  angleX = alpha * (angleX + gyroRateX * dt) + (1 - alpha) * accAngleX;
-
-  // ----------------------------
-  // Bluetooth command receive
-  // ----------------------------
-  if (bt.available()) {
-    String packet = bt.readStringUntil('\n');
-    int comma = packet.indexOf(',');
-
-    if (comma > 0) {
-      cmd = packet.charAt(0);
-      speedLevel = packet.substring(comma + 1).toInt();
-    }
+    debugPrint();
   }
 
-  // ----------------------------
-  // Debug output
-  // ----------------------------
-  Serial.print("AngleX: ");
-  Serial.print(angleX, 2);
-  Serial.print(" | CMD: ");
-  Serial.print(cmd);
-  Serial.print(" | Speed: ");
-  Serial.println(speedLevel);
-
-  delay(20);
+  watchdog();
 }
 
+/* ================================================= */
+
+void calibrateMPU() {
+  Serial.println("Calibrating MPU...");
+  delay(2000);
+  mpu.CalibrateAccel(6);
+  mpu.CalibrateGyro(6);
+  mpu.setDLPFMode(3);  // 44Hz LPF
+  Serial.println("Calibration done. Robot flat...");
+}
+
+/* ================================================= */
+
+void readMPU() {
+  mpu.getMotion6(&ax, &ay, &az, &gx, &gy, &gz);
+
+  accAngle = atan2(ax, az) * 57.2958;
+  gyroRate = gy / 131.0;
+
+  angle = 0.96 * (angle + gyroRate * loopDT) + 0.04 * accAngle;
+}
+
+/* ================================================= */
+
+void readBluetooth() {
+  if (bt.available()) {
+    char c = bt.read();
+    if (isValidCommand(c)) {
+      cmd = c;
+      lastCmdTime = millis();
+    }
+
+    if (isdigit(bt.peek())) {
+      speedLevel = constrain(bt.read() - '0', 0, 5);
+    }
+  }
+}
+
+/* ================================================= */
+
+bool isValidCommand(char c) {
+  return (c == 'F' || c == 'B' || c == 'L' || c == 'R' ||
+          c == 'X' || c == 'O' || c == 'S');
+}
+
+/* ================================================= */
+
+void applyPID() {
+  error = angle;
+
+  integral += error * loopDT;
+  integral = constrain(integral, -3, 3);
+
+  float derivative = (error - prevError) / loopDT;
+
+  output = Kp * error + Ki * integral + Kd * derivative
+           + Kff * gyroRate;
+
+  output = constrain(output, -255, 255);
+  prevError = error;
+}
+
+/* ================================================= */
+
+void driveMotors() {
+  int baseSpeed = speedTable[speedLevel];
+  int left = 0, right = 0;
+
+  if (cmd == 'F') { left = baseSpeed; right = baseSpeed; }
+  if (cmd == 'B') { left = -baseSpeed; right = -baseSpeed; }
+  if (cmd == 'L') { left = -baseSpeed; right = baseSpeed; }
+  if (cmd == 'R') { left = baseSpeed; right = -baseSpeed; }
+  if (cmd == 'X') { left = baseSpeed; right = -baseSpeed; }
+  if (cmd == 'O') { left = -baseSpeed; right = baseSpeed; }
+
+  left += output;
+  right += output;
+
+  setMotor(left, right);
+}
+
+/* ================================================= */
+
+void setMotor(int left, int right) {
+  left = constrain(left, -255, 255);
+  right = constrain(right, -255, 255);
+
+  digitalWrite(M1_DIR, left >= 0);
+  digitalWrite(M2_DIR, right >= 0);
+
+  analogWrite(M1_PWM, abs(left));
+  analogWrite(M2_PWM, abs(right));
+}
+
+/* ================================================= */
+
+void watchdog() {
+  if (millis() - lastCmdTime > CMD_TIMEOUT) {
+    cmd = 'S';
+    speedLevel = 0;
+  }
+}
+
+/* ================================================= */
+
+void debugPrint() {
+  static uint32_t t = 0;
+  if (millis() - t > 100) {
+    t = millis();
+
+    Serial.print("Cmd: "); Serial.print(cmd);
+    Serial.print(" Speed: "); Serial.print(speedLevel);
+    Serial.print(" Ax: "); Serial.print(ax);
+    Serial.print(" Gx: "); Serial.print(gx);
+    Serial.print(" Angle: "); Serial.println(angle, 2);
+  }
+}
 
 ===============================================================================================
 
