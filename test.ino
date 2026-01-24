@@ -10,8 +10,7 @@ SBR_Arduino_Test.ino
 #define BT_TX 3
 
 #define ALPHA 0.98
-#define BT_TIMEOUT 400
-#define PRINT_INTERVAL 50
+#define PRINT_INTERVAL 100
 
 SoftwareSerial bt(BT_RX, BT_TX);
 MPU6050 mpu;
@@ -19,9 +18,8 @@ MPU6050 mpu;
 float angle = 0;
 float gyroBias = 0;
 
-unsigned long lastTime;
-unsigned long lastBTTime = 0;
-unsigned long lastPrintTime = 0;
+unsigned long lastTime = 0;
+unsigned long lastPrint = 0;
 
 char cmd = 'S';
 int speedCmd = 0;
@@ -39,10 +37,10 @@ void calibrateGyro() {
   }
 
   gyroBias = sum / 1000.0;
-  Serial.println("Calibration done. Robot flat...");
+  Serial.println("Calibration done.");
 }
 
-// ===== Read MPU =====
+// ===== MPU Read =====
 void readMPU() {
   int16_t ax, ay, az, gx, gy, gz;
   mpu.getMotion6(&ax, &ay, &az, &gx, &gy, &gz);
@@ -51,58 +49,69 @@ void readMPU() {
   float gyroRate = (gy - gyroBias) / 131.0;
 
   unsigned long now = millis();
+
+  if (lastTime == 0) {
+    lastTime = now;
+    return;
+  }
+
   float dt = (now - lastTime) * 0.001;
   lastTime = now;
 
-  angle = ALPHA * (angle + gyroRate * dt) + (1.0 - ALPHA) * accelAngle;
+  angle = ALPHA * (angle + gyroRate * dt) + (1 - ALPHA) * accelAngle;
 
-  if (now - lastPrintTime > PRINT_INTERVAL) {
-    lastPrintTime = now;
+  if (now - lastPrint > PRINT_INTERVAL) {
+    lastPrint = now;
 
-    Serial.print("Cmd: "); Serial.print(cmd);
-    Serial.print(" Speed: "); Serial.print(speedCmd);
-    Serial.print(" Angle: "); Serial.println(angle, 2);
+    Serial.print("Cmd: ");
+    Serial.print(cmd);
+    Serial.print(" Speed: ");
+    Serial.print(speedCmd);
+    Serial.print(" Angle: ");
+    Serial.println(angle, 2);
   }
 }
 
-// ===== Read Bluetooth =====
+// ===== Bluetooth RX =====
 void readBluetooth() {
-  bool gotData = false;
+  static char buffer[8];
+  static byte idx = 0;
 
   while (bt.available()) {
     char c = bt.read();
-    gotData = true;
 
-    if (c >= 'A' && c <= 'Z') cmd = c;
-    if (c >= '0' && c <= '9') speedCmd = c - '0';
+    if (c == '\n') {
+      buffer[idx] = 0;
+      idx = 0;
+
+      char newCmd;
+      int newSpeed;
+
+      if (sscanf(buffer, "%c,%d", &newCmd, &newSpeed) == 2) {
+        cmd = newCmd;
+        speedCmd = constrain(newSpeed, 0, 5);
+      }
+    } else {
+      if (idx < sizeof(buffer) - 1)
+        buffer[idx++] = c;
+    }
   }
-
-  if (gotData) lastBTTime = millis();
-
-  if (millis() - lastBTTime > BT_TIMEOUT) {
-    cmd = 'S';
-    speedCmd = 0;
-  }
-
-  if (cmd == 'S') speedCmd = 0;
 }
 
 void setup() {
   Serial.begin(115200);
   bt.begin(9600);
-
   Wire.begin();
-  Wire.setClock(400000);
 
   Serial.println("MPU6050 connecting...");
   mpu.initialize();
 
   if (mpu.testConnection())
-    Serial.println("MPU6050 connected successfully");
+    Serial.println("MPU6050 OK");
   else
-    Serial.println("MPU6050 connection failed");
+    Serial.println("MPU6050 FAIL");
 
-  delay(2000);
+  delay(1500);
   calibrateGyro();
 
   lastTime = millis();
@@ -111,9 +120,8 @@ void setup() {
 void loop() {
   readBluetooth();
   readMPU();
-  delay(5);   // ~200 Hz loop
+  delay(5);
 }
-
 
 
 ===============================================================================================

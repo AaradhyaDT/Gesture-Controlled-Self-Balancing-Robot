@@ -122,7 +122,7 @@ while True:
 
             if packet != prev_packet:
                 serial_comm.send(packet + "\n")
-                logger.info(f"TX → {packet}")
+                logger.info(f"TX -> {packet}")
                 prev_packet = packet
 
     # ----------------------------
@@ -131,7 +131,7 @@ while True:
     if now - last_hand_time > NO_HAND_TIMEOUT:
         if prev_packet != "S,0":
             serial_comm.send("S,0\n")
-            logger.warning("NO HAND → EMERGENCY STOP")
+            logger.warning("NO HAND -> EMERGENCY STOP")
             prev_packet = "S,0"
 
     # ----------------------------
