@@ -1,5 +1,108 @@
 ===============================================================================================
 
+SBR_Arduino_Test.ino
+
+#include <Wire.h>
+#include <MPU6050.h>
+#include <SoftwareSerial.h>
+
+MPU6050 mpu;
+
+// HC-05 Bluetooth
+SoftwareSerial bt(10, 11); // RX, TX
+
+// Raw sensor values
+int16_t ax, ay, az;
+int16_t gx, gy, gz;
+
+// Smoothed accelerometer values
+float ax_f = 0, ay_f = 0, az_f = 0;
+
+// Angle calculation
+float angleX = 0;
+unsigned long lastTime = 0;
+
+// Complementary filter constant
+const float alpha = 0.96;
+
+// Command handling
+char cmd = 'S';
+int speedLevel = 0;
+
+void setup() {
+  Serial.begin(9600);
+  bt.begin(9600);
+
+  Wire.begin();
+  mpu.initialize();
+
+  if (!mpu.testConnection()) {
+    Serial.println("MPU6050 connection failed!");
+    while (1);
+  }
+
+  Serial.println("MPU6050 ready");
+  lastTime = millis();
+}
+
+void loop() {
+  // ----------------------------
+  // Read MPU6050
+  // ----------------------------
+  mpu.getMotion6(&ax, &ay, &az, &gx, &gy, &gz);
+
+  // Convert accelerometer to g
+  float ax_g = ax / 16384.0;
+  float ay_g = ay / 16384.0;
+  float az_g = az / 16384.0;
+
+  // Low-pass filter (noise reduction)
+  ax_f = 0.9 * ax_f + 0.1 * ax_g;
+  ay_f = 0.9 * ay_f + 0.1 * ay_g;
+  az_f = 0.9 * az_f + 0.1 * az_g;
+
+  // ----------------------------
+  // Angle calculation
+  // ----------------------------
+  float accAngleX = atan2(ay_f, az_f) * 180 / PI;
+
+  unsigned long now = millis();
+  float dt = (now - lastTime) / 1000.0;
+  lastTime = now;
+
+  float gyroRateX = gx / 131.0; // deg/sec
+
+  angleX = alpha * (angleX + gyroRateX * dt) + (1 - alpha) * accAngleX;
+
+  // ----------------------------
+  // Bluetooth command receive
+  // ----------------------------
+  if (bt.available()) {
+    String packet = bt.readStringUntil('\n');
+    int comma = packet.indexOf(',');
+
+    if (comma > 0) {
+      cmd = packet.charAt(0);
+      speedLevel = packet.substring(comma + 1).toInt();
+    }
+  }
+
+  // ----------------------------
+  // Debug output
+  // ----------------------------
+  Serial.print("AngleX: ");
+  Serial.print(angleX, 2);
+  Serial.print(" | CMD: ");
+  Serial.print(cmd);
+  Serial.print(" | Speed: ");
+  Serial.println(speedLevel);
+
+  delay(20);
+}
+
+
+===============================================================================================
+
 SBR_Arduino_Recieve_V4.ino
 
 

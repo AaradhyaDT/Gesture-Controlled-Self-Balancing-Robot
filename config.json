@@ -1,7 +1,7 @@
 {
   "serial": {
     "baud": 9600,
-    "port": "COM3"
+    "port": "COM4"
   },
 
   "bluetooth": {
