@@ -6,205 +6,90 @@ SBR_Arduino_Test.ino
 #include <MPU6050.h>
 #include <SoftwareSerial.h>
 
-/* =================== PIN CONFIG =================== */
 #define BT_RX 2
 #define BT_TX 3
 
-#define M1_PWM 5
-#define M1_DIR 4
-#define M2_PWM 6
-#define M2_DIR 7
-
-/* =================== OBJECTS =================== */
-MPU6050 mpu;
 SoftwareSerial bt(BT_RX, BT_TX);
+MPU6050 mpu;
 
-/* =================== PID GAINS =================== */
-float Kp = 45.0;
-float Ki = 1.0;
-float Kd = 0.6;
-float Kff = 3.0;
+float angle = 0;
+float gyroBias = 0;
+unsigned long lastTime;
 
-/* =================== CONTROL =================== */
-float angle = 0, gyroRate = 0;
-float error = 0, prevError = 0, integral = 0;
-float output = 0;
-
-/* =================== TIMING =================== */
-unsigned long lastLoop = 0;
-const float loopDT = 0.004;   // 250 Hz fast loop
-
-/* =================== COMMAND STATE =================== */
 char cmd = 'S';
-int speedLevel = 0;
-unsigned long lastCmdTime = 0;
-const unsigned long CMD_TIMEOUT = 250;  // auto reset if no gesture
+int speedCmd = 0;
 
-/* =================== MPU =================== */
-int16_t ax, ay, az, gx, gy, gz;
-float accAngle = 0;
+// ===== Gyro Calibration =====
+void calibrateGyro() {
+  Serial.println("Calibrating MPU...");
+  long sum = 0;
 
-/* =================== SPEED MAP =================== */
-const int speedTable[6] = {0, 40, 70, 100, 140, 180};
-
-/* ================================================= */
-
-void setup() {
-  Serial.begin(115200);
-  bt.begin(9600);
-
-  pinMode(M1_PWM, OUTPUT);
-  pinMode(M1_DIR, OUTPUT);
-  pinMode(M2_PWM, OUTPUT);
-  pinMode(M2_DIR, OUTPUT);
-
-  Wire.begin();
-  mpu.initialize();
-
-  Serial.println("MPU6050 connected successfully");
-  delay(1500);
-
-  calibrateMPU();
-
-  lastLoop = micros();
-}
-
-/* ================================================= */
-
-void loop() {
-  unsigned long now = micros();
-  if ((now - lastLoop) >= (loopDT * 1000000)) {
-    lastLoop = now;
-
-    readMPU();
-    readBluetooth();
-    applyPID();
-    driveMotors();
-
-    debugPrint();
+  for (int i = 0; i < 1000; i++) {
+    int16_t ax, ay, az, gx, gy, gz;
+    mpu.getMotion6(&ax, &ay, &az, &gx, &gy, &gz);
+    sum += gy;
+    delay(2);
   }
 
-  watchdog();
-}
-
-/* ================================================= */
-
-void calibrateMPU() {
-  Serial.println("Calibrating MPU...");
-  delay(2000);
-  mpu.CalibrateAccel(6);
-  mpu.CalibrateGyro(6);
-  mpu.setDLPFMode(3);  // 44Hz LPF
+  gyroBias = sum / 1000.0;
   Serial.println("Calibration done. Robot flat...");
 }
 
-/* ================================================= */
-
+// ===== Read MPU =====
 void readMPU() {
+  int16_t ax, ay, az, gx, gy, gz;
   mpu.getMotion6(&ax, &ay, &az, &gx, &gy, &gz);
 
-  accAngle = atan2(ax, az) * 57.2958;
-  gyroRate = gy / 131.0;
+  float accelAngle = atan2(ax, az) * 57.2958;
+  float gyroRate = (gy - gyroBias) / 131.0;
 
-  angle = 0.96 * (angle + gyroRate * loopDT) + 0.04 * accAngle;
+  float dt = (millis() - lastTime) / 1000.0;
+  lastTime = millis();
+
+  angle = 0.995 * (angle + gyroRate * dt) + 0.005 * accelAngle;
+
+  Serial.print("Cmd: "); Serial.print(cmd);
+  Serial.print(" Speed: "); Serial.print(speedCmd);
+  Serial.print(" Ax: "); Serial.print(ax);
+  Serial.print(" Gx: "); Serial.print(gy);
+  Serial.print(" Angle: "); Serial.println(angle, 2);
 }
 
-/* ================================================= */
-
+// ===== Read Bluetooth =====
 void readBluetooth() {
   while (bt.available()) {
     char c = bt.read();
 
-    if (isValidCommand(c)) {
-      cmd = c;
-      lastCmdTime = millis();
-    }
+    if (c >= 'A' && c <= 'Z') cmd = c;
+    if (c >= '0' && c <= '9') speedCmd = c - '0';
 
-    if (c >= '0' && c <= '5') {
-      speedLevel = c - '0';
-    }
+    if (cmd == 'S') speedCmd = 0;
   }
 }
 
+void setup() {
+  Serial.begin(115200);
+  bt.begin(9600);
+  Wire.begin();
 
-/* ================================================= */
+  Serial.println("MPU6050 connecting...");
+  mpu.initialize();
 
-bool isValidCommand(char c) {
-  return (c == 'F' || c == 'B' || c == 'L' || c == 'R' ||
-          c == 'X' || c == 'O' || c == 'S');
+  if (mpu.testConnection())
+    Serial.println("MPU6050 connected successfully");
+  else
+    Serial.println("MPU6050 connection failed");
+
+  delay(2000);
+  calibrateGyro();
+
+  lastTime = millis();
 }
 
-/* ================================================= */
-
-void applyPID() {
-  error = angle;
-
-  integral += error * loopDT;
-  integral = constrain(integral, -3, 3);
-
-  float derivative = (error - prevError) / loopDT;
-
-  output = Kp * error + Ki * integral + Kd * derivative
-           + Kff * gyroRate;
-
-  output = constrain(output, -255, 255);
-  prevError = error;
-}
-
-/* ================================================= */
-
-void driveMotors() {
-  int baseSpeed = speedTable[speedLevel];
-  int left = 0, right = 0;
-
-  if (cmd == 'F') { left = baseSpeed; right = baseSpeed; }
-  if (cmd == 'B') { left = -baseSpeed; right = -baseSpeed; }
-  if (cmd == 'L') { left = -baseSpeed; right = baseSpeed; }
-  if (cmd == 'R') { left = baseSpeed; right = -baseSpeed; }
-  if (cmd == 'X') { left = baseSpeed; right = -baseSpeed; }
-  if (cmd == 'O') { left = -baseSpeed; right = baseSpeed; }
-
-  left += output;
-  right += output;
-
-  setMotor(left, right);
-}
-
-/* ================================================= */
-
-void setMotor(int left, int right) {
-  left = constrain(left, -255, 255);
-  right = constrain(right, -255, 255);
-
-  digitalWrite(M1_DIR, left >= 0);
-  digitalWrite(M2_DIR, right >= 0);
-
-  analogWrite(M1_PWM, abs(left));
-  analogWrite(M2_PWM, abs(right));
-}
-
-/* ================================================= */
-
-void watchdog() {
-  if (millis() - lastCmdTime > CMD_TIMEOUT) {
-    cmd = 'S';
-    speedLevel = 0;
-  }
-}
-
-/* ================================================= */
-
-void debugPrint() {
-  static uint32_t t = 0;
-  if (millis() - t > 100) {
-    t = millis();
-
-    Serial.print("Cmd: "); Serial.print(cmd);
-    Serial.print(" Speed: "); Serial.print(speedLevel);
-    Serial.print(" Ax: "); Serial.print(ax);
-    Serial.print(" Gx: "); Serial.print(gx);
-    Serial.print(" Angle: "); Serial.println(angle, 2);
-  }
+void loop() {
+  readBluetooth();
+  readMPU();
+  delay(5);   // ~200 Hz loop
 }
 
 ===============================================================================================
