@@ -112,18 +112,20 @@ void readMPU() {
 /* ================================================= */
 
 void readBluetooth() {
-  if (bt.available()) {
+  while (bt.available()) {
     char c = bt.read();
+
     if (isValidCommand(c)) {
       cmd = c;
       lastCmdTime = millis();
     }
 
-    if (isdigit(bt.peek())) {
-      speedLevel = constrain(bt.read() - '0', 0, 5);
+    if (c >= '0' && c <= '5') {
+      speedLevel = c - '0';
     }
   }
 }
+
 
 /* ================================================= */
 
