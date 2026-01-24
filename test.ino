@@ -16,6 +16,10 @@ float angle = 0;
 float gyroBias = 0;
 unsigned long lastTime;
 
+unsigned long lastBTTime = 0;
+#define BT_TIMEOUT 400   // ms (adjust 300–600 as needed)
+
+
 char cmd = 'S';
 int speedCmd = 0;
 
@@ -57,15 +61,29 @@ void readMPU() {
 
 // ===== Read Bluetooth =====
 void readBluetooth() {
+  bool gotData = false;
+
   while (bt.available()) {
     char c = bt.read();
+    gotData = true;
 
     if (c >= 'A' && c <= 'Z') cmd = c;
     if (c >= '0' && c <= '9') speedCmd = c - '0';
-
-    if (cmd == 'S') speedCmd = 0;
   }
+
+  if (gotData) {
+    lastBTTime = millis();
+  }
+
+  // ---------- FAILSAFE RESET ----------
+  if (millis() - lastBTTime > BT_TIMEOUT) {
+    cmd = 'S';
+    speedCmd = 0;
+  }
+
+  if (cmd == 'S') speedCmd = 0;
 }
+
 
 void setup() {
   Serial.begin(115200);
@@ -91,6 +109,7 @@ void loop() {
   readMPU();
   delay(5);   // ~200 Hz loop
 }
+
 
 ===============================================================================================
 
