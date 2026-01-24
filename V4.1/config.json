@@ -1,0 +1,39 @@
+{
+  "serial": {
+    "baud": 9600,
+    "port": "COM4"
+  },
+
+  "bluetooth": {
+    "enabled": true,
+    "baud": 9600,
+    "name": "HC-05"
+  },
+
+  "camera": {
+    "index": 0,
+    "width": 1280,
+    "height": 720,
+    "fps": 60
+  },
+
+  "gesture_map": {
+    "0": "B",
+    "1": "X",
+    "2": "L",
+    "3": "R",
+    "4": "O",
+    "5": "F"
+  },
+
+  "stability_frames": 6,
+
+  "dashboard": {
+    "font_scale": 0.35,
+    "thickness": 1,
+    "margin_top_ratio": 0.05,
+    "margin_left_ratio": 0.01,
+    "line_spacing_ratio": 0.04,
+    "nested_indent_ratio": 0.03
+  }
+}
