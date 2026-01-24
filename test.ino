@@ -19,6 +19,8 @@ unsigned long lastTime;
 unsigned long lastBTTime = 0;
 #define BT_TIMEOUT 400   // ms (adjust 300–600 as needed)
 
+unsigned long lastPrintTime = 0;
+#define PRINT_INTERVAL 50   // ms → 20 Hz debug rate
 
 char cmd = 'S';
 int speedCmd = 0;
@@ -51,6 +53,9 @@ void readMPU() {
   lastTime = millis();
 
   angle = 0.995 * (angle + gyroRate * dt) + 0.005 * accelAngle;
+
+  if (millis() - lastPrintTime > PRINT_INTERVAL) {
+    lastPrintTime = millis();
 
   Serial.print("Cmd: "); Serial.print(cmd);
   Serial.print(" Speed: "); Serial.print(speedCmd);
@@ -109,6 +114,7 @@ void loop() {
   readMPU();
   delay(5);   // ~200 Hz loop
 }
+
 
 
 ===============================================================================================
