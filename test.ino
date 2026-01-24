@@ -9,18 +9,19 @@ SBR_Arduino_Test.ino
 #define BT_RX 2
 #define BT_TX 3
 
+#define ALPHA 0.98
+#define BT_TIMEOUT 400
+#define PRINT_INTERVAL 50
+
 SoftwareSerial bt(BT_RX, BT_TX);
 MPU6050 mpu;
 
 float angle = 0;
 float gyroBias = 0;
+
 unsigned long lastTime;
-
 unsigned long lastBTTime = 0;
-#define BT_TIMEOUT 400   // ms (adjust 300–600 as needed)
-
 unsigned long lastPrintTime = 0;
-#define PRINT_INTERVAL 50   // ms → 20 Hz debug rate
 
 char cmd = 'S';
 int speedCmd = 0;
@@ -49,19 +50,19 @@ void readMPU() {
   float accelAngle = atan2(ax, az) * 57.2958;
   float gyroRate = (gy - gyroBias) / 131.0;
 
-  float dt = (millis() - lastTime) / 1000.0;
-  lastTime = millis();
+  unsigned long now = millis();
+  float dt = (now - lastTime) * 0.001;
+  lastTime = now;
 
-  angle = 0.995 * (angle + gyroRate * dt) + 0.005 * accelAngle;
+  angle = ALPHA * (angle + gyroRate * dt) + (1.0 - ALPHA) * accelAngle;
 
-  if (millis() - lastPrintTime > PRINT_INTERVAL) {
-    lastPrintTime = millis();
+  if (now - lastPrintTime > PRINT_INTERVAL) {
+    lastPrintTime = now;
 
-  Serial.print("Cmd: "); Serial.print(cmd);
-  Serial.print(" Speed: "); Serial.print(speedCmd);
-  Serial.print(" Ax: "); Serial.print(ax);
-  Serial.print(" Gx: "); Serial.print(gy);
-  Serial.print(" Angle: "); Serial.println(angle, 2);
+    Serial.print("Cmd: "); Serial.print(cmd);
+    Serial.print(" Speed: "); Serial.print(speedCmd);
+    Serial.print(" Angle: "); Serial.println(angle, 2);
+  }
 }
 
 // ===== Read Bluetooth =====
@@ -76,11 +77,8 @@ void readBluetooth() {
     if (c >= '0' && c <= '9') speedCmd = c - '0';
   }
 
-  if (gotData) {
-    lastBTTime = millis();
-  }
+  if (gotData) lastBTTime = millis();
 
-  // ---------- FAILSAFE RESET ----------
   if (millis() - lastBTTime > BT_TIMEOUT) {
     cmd = 'S';
     speedCmd = 0;
@@ -89,11 +87,12 @@ void readBluetooth() {
   if (cmd == 'S') speedCmd = 0;
 }
 
-
 void setup() {
   Serial.begin(115200);
   bt.begin(9600);
+
   Wire.begin();
+  Wire.setClock(400000);
 
   Serial.println("MPU6050 connecting...");
   mpu.initialize();
