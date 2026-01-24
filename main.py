@@ -2,6 +2,7 @@ import cv2
 import json
 import warnings
 import os
+import time
 
 warnings.filterwarnings("ignore", category=UserWarning, module="google.protobuf")
 
@@ -17,7 +18,7 @@ from logger_config import get_logger
 logger = get_logger()
 
 # ----------------------------
-# Load configuration
+# CONFIG
 # ----------------------------
 CONFIG_FILE = "config.json"
 config = {}
@@ -32,13 +33,13 @@ else:
     logger.warning(f"{CONFIG_FILE} not found. Using defaults.")
 
 # ----------------------------
-# Initialize Serial / Bluetooth
+# Serial Init
 # ----------------------------
 serial_comm = SerialComm(logger)
 serial_comm.connect(config)
 
 # ----------------------------
-# Initialize Camera
+# Camera Init
 # ----------------------------
 cap = init_camera()
 if not cap.isOpened():
@@ -46,21 +47,29 @@ if not cap.isOpened():
     exit(1)
 
 # ----------------------------
-# Initialize Hand Detection & Logic
+# Vision + Logic Init
 # ----------------------------
 detector = HandDetector()
 stability = GestureStability()
 ml = MLGesture()
 
+# ----------------------------
+# Control State
+# ----------------------------
 prev_packet = ""
-speed = 0
+last_hand_time = time.time()
 
-logger.info("System started")
+NO_HAND_TIMEOUT = 0.3    # seconds (safety stop)
+MAX_SPEED_LEVEL = 5
+
+logger.info("Gesture control system started")
 
 # ----------------------------
-# Main Loop
+# MAIN LOOP
 # ----------------------------
 while True:
+    now = time.time()
+
     ret, frame = cap.read()
     if not ret:
         continue
@@ -70,45 +79,33 @@ while True:
 
     dashboard_data = {}
     gesture_cmd = None
+    speed = 0
 
+    # ----------------------------
+    # HAND PROCESSING
+    # ----------------------------
     if result.multi_hand_landmarks:
+
+        last_hand_time = now
         hand_data = {}
 
         for i, hand in enumerate(result.multi_hand_landmarks):
-            # MediaPipe handedness
             raw_label = result.multi_handedness[i].classification[0].label
-
-            # Flip for user perspective
             user_label = "Right" if raw_label == "Left" else "Left"
 
-            # ----------------------------
-            # Finger-based logic (existing)
-            # ----------------------------
             fingers = count_fingers(hand.landmark, raw_label)
-
-            # ----------------------------
-            # ML Gesture recognition (NEW, robust)
-            # ----------------------------
             ml_gesture = ml.classify(hand.landmark)
 
-            # ----------------------------
-            # Role separation
-            # ----------------------------
             if user_label == "Right":
                 cmd = gesture_to_cmd(fingers)
-                stable_cmd = stability.update(cmd)
-                if stable_cmd:
-                    gesture_cmd = stable_cmd
+                gesture_cmd = stability.update(cmd) or cmd
             else:
                 speed = speed_from_fingers(fingers)
 
-            # ----------------------------
-            # Dashboard data
-            # ----------------------------
             hand_data[user_label] = {
                 "Fingers": fingers,
                 "ML Gesture": ml_gesture,
-                "CMD": gesture_to_cmd(fingers) if user_label == "Right" else "-",
+                "CMD": gesture_cmd if user_label == "Right" else "-",
                 "Speed": speed if user_label == "Left" else "-"
             }
 
@@ -117,16 +114,25 @@ while True:
         dashboard_data = hand_data
 
         # ----------------------------
-        # Send serial packet (only if changed)
+        # SERIAL COMMAND
         # ----------------------------
         if gesture_cmd:
-            speed_level = max(0, min(5, speed // 50))
+            speed_level = max(0, min(MAX_SPEED_LEVEL, speed // 50))
             packet = f"{gesture_cmd},{speed_level}"
 
             if packet != prev_packet:
                 serial_comm.send(packet + "\n")
-                logger.info(f"Command sent: {packet}")
+                logger.info(f"TX → {packet}")
                 prev_packet = packet
+
+    # ----------------------------
+    # DEAD-MAN SAFETY STOP
+    # ----------------------------
+    if now - last_hand_time > NO_HAND_TIMEOUT:
+        if prev_packet != "S,0":
+            serial_comm.send("S,0\n")
+            logger.warning("NO HAND → EMERGENCY STOP")
+            prev_packet = "S,0"
 
     # ----------------------------
     # UI
@@ -139,7 +145,7 @@ while True:
         break
 
 # ----------------------------
-# Cleanup
+# CLEANUP
 # ----------------------------
 cap.release()
 serial_comm.close()
