@@ -1,6 +1,5 @@
 SBR Self balance sim.m :
 
-
 clc; clear; close all;
 
 %% ===== Physical Parameters (Real Robot) =====
@@ -10,14 +9,14 @@ m = 2.1;           % robot mass (kg)
 I = m*L^2;         % moment of inertia (kg·m^2)
 
 %% ===== Control Gains (Realistic Scale) =====
-Kp = 25;
-Ki = 2;
-Kd = 5;
+Kp = 45;
+Ki = 1;
+Kd = 0.6;
 Kff = 3;
 
 %% ===== Simulation Settings (Mid-Defense) =====
 dt = 0.002;        % 500 Hz
-T  = 15;           % seconds
+T  = 2;           % seconds
 t  = 0:dt:T;
 
 theta     = zeros(size(t));   % angle (rad)
@@ -67,7 +66,3 @@ grid on;
 xlabel('Time (s)');
 ylabel('Tilt Angle (deg)');
 title('Self-Balancing Robot – Realistic PID + Feed Forward');
-
-
-===============================================================================================
-
