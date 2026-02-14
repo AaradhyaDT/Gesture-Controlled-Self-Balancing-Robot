@@ -1,21 +1,27 @@
 clc; clear; close all;
 
-%% ===== Physical Parameters =====
+%% ===== Physical Constants =====
 g = 9.81;
 
-% Robot body
-m_r = 2.5;        % robot mass without fan (kg)
-L_r = 0.21;       % CoM height of robot body (m)
+%% ===== Mass Distribution =====
+% Main body
+m_body = 2.2;     h_body = 0.21;
 
-% DC Fan
-m_f = 0.10;       % fan mass (kg)
-h_f = 0.30;       % fan mounting height (m)
+% DC fan (middle-mounted)
+m_fan  = 0.10;    h_fan  = 0.14;
 
-% Combined system
-m = m_r + m_f;    
-L = (m_r*L_r + m_f*h_f) / m;
+% LiPo battery (bottom)
+m_batt = 0.20;    h_batt = 0.07;
 
-I = m_r*L_r^2 + m_f*h_f^2;
+% Arduino + CNC shield
+m_ctrl = 0.08;    h_ctrl = 0.10;
+
+%% ===== Combined System =====
+m = m_body + m_fan + m_batt + m_ctrl;
+
+L = (m_body*h_body + m_fan*h_fan + m_batt*h_batt + m_ctrl*h_ctrl) / m;
+
+I = m_body*h_body^2 + m_fan*h_fan^2 + m_batt*h_batt^2 + m_ctrl*h_ctrl^2;
 
 %% ===== Control Gains =====
 Kp = 45;
@@ -36,12 +42,12 @@ integral   = 0;
 prev_error = 0;
 
 %% ===== Initial Condition =====
-theta(1) = deg2rad(25);   % try 15, 25, 30
+theta(1) = deg2rad(25);    % realistic test
 
 %% ===== Actuator Limits =====
 u_max = 15;
 
-%% ===== Fall Limit =====
+%% ===== Fall Angle =====
 theta_fall = deg2rad(30);
 fallen = false;
 
@@ -54,27 +60,26 @@ for k = 1:length(t)-1
         theta(k+1:end)     = theta(k);
         theta_dot(k+1:end) = 0;
         u_hist(k+1:end)    = 0;
-        disp('Robot has fallen — recovery impossible.');
+        disp('Robot has fallen — outside upright stability region.');
         break;
     end
 
     % ---- Error ----
     error = theta(k);
 
-    % ---- PID ----
+    % ---- PID Controller ----
     integral = integral + error*dt;
     integral = max(min(integral, 3), -3);
 
     derivative = (error - prev_error)/dt;
 
-    % ---- Control ----
     u = Kp*error + Ki*integral + Kd*derivative ...
         + Kff*theta_dot(k);
 
     u = max(min(u, u_max), -u_max);
     u_hist(k) = u;
 
-    % ---- Dynamics (local validity) ----
+    % ---- Upright Dynamics (local model) ----
     theta_ddot = (m*g*L*theta(k) - u) / I;
 
     % ---- Integrate ----
@@ -91,17 +96,17 @@ subplot(2,1,1)
 plot(t, rad2deg(theta), 'LineWidth', 2);
 grid on;
 ylabel('Tilt Angle (deg)');
-title('Tilt Response with Added DC Fan');
+title('Self-Balancing Robot Tilt Response');
 
 subplot(2,1,2)
 plot(t, u_hist, 'LineWidth', 2);
 grid on;
 xlabel('Time (s)');
 ylabel('Torque (Nm)');
-title('Control Effort');
+title('Motor Torque');
 
 if fallen
-    sgtitle('Robot Fell — Increased CoM Height');
+    sgtitle('Robot Fell — Physical Limit Exceeded');
 else
-    sgtitle('Stable Balancing with Added Fan');
+    sgtitle('Stable Upright Balancing (Distributed Mass Model)');
 end
