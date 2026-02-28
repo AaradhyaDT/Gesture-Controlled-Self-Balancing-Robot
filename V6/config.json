@@ -1,0 +1,12 @@
+{
+  "serial": {
+    "baud": 9600,
+    "port": "COM10"
+  },
+  "camera": {
+    "index": 0,
+    "width": 1050,
+    "height": 1680
+  },
+  "stability_frames": 4
+}

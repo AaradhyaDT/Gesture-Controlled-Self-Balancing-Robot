@@ -1,52 +1,48 @@
 import cv2
 
-def draw_dashboard(frame, data: dict):
-    """
-    Draw dashboard with selective info:
-    - Left hand: show all keys, but only 'speed' is mandatory; ignore 'CMD'
-    - Right hand: show all keys, but only 'CMD' is mandatory; ignore 'speed'
-    """
-    h, w = frame.shape[:2]
+def draw_dashboard(frame, command):
+    h, w, _ = frame.shape
 
-    font = cv2.FONT_HERSHEY_DUPLEX
-    scale = max(0.3, h / 800 * 0.8)
-    thickness = 1
-    line_h = int(h * 0.05)
+    # Top Panel
+    cv2.rectangle(frame, (0, 0), (w, 90), (30, 30, 30), -1)
 
-    x = int(w * 0.01)
-    y = int(h * 0.06)
+    cv2.putText(frame, "SELF BALANCING BOT - V6",
+                (20, 30),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.8,
+                (0, 255, 255),
+                2)
 
-    for hand, values in data.items():
-        if not isinstance(values, dict):
-            continue
+    # Command color logic
+    if command == 'E':
+        color = (0, 0, 255)
+        text = "EMERGENCY STOP"
+    elif command == 'S':
+        color = (255, 255, 255)
+        text = "STOP"
+    elif command == 'F':
+        color = (0, 255, 0)
+        text = "FORWARD"
+    elif command == 'B':
+        color = (0, 255, 0)
+        text = "BACKWARD"
+    elif command == 'L':
+        color = (0, 255, 0)
+        text = "LEFT"
+    elif command == 'R':
+        color = (0, 255, 0)
+        text = "RIGHT"
+    else:
+        color = (255, 255, 255)
+        text = "UNKNOWN"
 
-        filtered_values = {}
-        for k, v in values.items():
-            if hand.lower() == "left" and k.lower() == "cmd":
-                continue  # skip CMD for left hand
-            if hand.lower() == "right" and k.lower() == "speed":
-                continue  # skip speed for right hand
-            filtered_values[k] = v
+    cv2.putText(frame, f"COMMAND: {text}",
+                (20, 70),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.9,
+                color,
+                2)
 
-        if not filtered_values:
-            continue
-
-        # Build text
-        parts = [hand]
-        for k, v in filtered_values.items():
-            parts.append(f"{k}: {v}")
-        text = " | ".join(parts)
-
-        # Draw text
-        cv2.putText(
-            frame,
-            text,
-            (x, y),
-            font,
-            scale,
-            (0, 0, 0),
-            thickness,
-            cv2.LINE_AA
-        )
-
-        y += line_h
+    # Red border on emergency
+    if command == 'E':
+        cv2.rectangle(frame, (0, 0), (w, h), (0, 0, 255), 6)
