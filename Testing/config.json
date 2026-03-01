@@ -1,0 +1,11 @@
+{
+    "camera_index": 0,
+    "com_port": "COM4",
+    "baudrate": 9600,
+    "stable_frames": 6,
+
+    "gesture_map": {
+        "THUMB_UP": "F",
+        "THUMB_DOWN": "B"
+    }
+}
