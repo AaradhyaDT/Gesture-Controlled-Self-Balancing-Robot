@@ -52,7 +52,6 @@ gsm = GestureStateMachine()
 
 speed = 0
 prev_packet = ""
-calibrate_mode = False
 
 logger.info("System started")
 
@@ -83,9 +82,6 @@ while True:
             if user_label == "Left":
                 gesture, confidence = ml.classify(hand.landmark)
 
-                if calibrate_mode and confidence > 0.8 and gesture != "UNKNOWN":
-                    ml.calibrate(gesture)
-
                 cmd = gsm.update("Left", gesture, confidence)
                 if cmd:
                     gesture_cmd = cmd
@@ -104,9 +100,6 @@ while True:
             # ============================
             else:
                 gesture, confidence = ml.classify(hand.landmark)
-
-                if calibrate_mode and confidence > 0.8 and gesture != "UNKNOWN":
-                    ml.calibrate(gesture)
 
                 cmd = gsm.update("Right", gesture, confidence)
                 if cmd:
@@ -138,14 +131,12 @@ while True:
     # ----------------------------
     # UI
     # ----------------------------
-    draw_dashboard(frame, dashboard_data, calibrate_mode)
+    draw_dashboard(frame, dashboard_data)
     enforce_aspect_ratio()
     cv2.imshow(WINDOW_NAME, frame)
 
     key = cv2.waitKey(1) & 0xFF
-    if key == ord("c"):
-        calibrate_mode = not calibrate_mode
-    elif key == ord("q"):
+    if key == ord("q"):
         break
 
 # ----------------------------

@@ -4,7 +4,7 @@ BLACK = (0, 0, 0)
 GRAY = (80, 80, 80)
 GREEN = (0, 255, 0)
 
-def draw_dashboard(frame, data, calibrate_mode=False):
+def draw_dashboard(frame, data):
     h, w = frame.shape[:2]
 
     # --- Layout constants ---
@@ -71,13 +71,6 @@ def draw_dashboard(frame, data, calibrate_mode=False):
                         font, scale, BLACK, thickness)
         
         col_index += 1
-
-    # --- Calibration indicator ---
-    if calibrate_mode:
-        txt = "CALIBRATION MODE ACTIVE"
-        cv2.putText(frame, txt,
-                    (int(w * 0.25), int(h * 0.95)),
-                    font, scale, BLACK, thickness + 1)
 
 
 def draw_graph(frame, values, x, y, w, h, color):

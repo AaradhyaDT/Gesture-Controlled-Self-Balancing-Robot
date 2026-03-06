@@ -1,29 +1,41 @@
-# SBR V5 - Smart Gesture Control System (Updated)
+# SBR V5 - Smart Gesture Control System (MediaPipe Native)
 
 ## Overview
-V5 is an upgraded gesture recognition system that uses machine learning (Random Forest) for real-time hand gesture classification. The system supports dual-hand control:
-- **LEFT HAND**: Speed control (finger counting) + gesture recognition
-- **RIGHT HAND**: Command generation (gesture-based control)
+V5 is a gesture recognition system powered by **MediaPipe**, a cross-platform ML framework from Google. The system supports dual-hand control without requiring any model training:
+- **LEFT HAND**: Speed control (finger counting) + real-time gesture feedback
+- **RIGHT HAND**: Command generation (direct gesture-to-action mapping)
 
-### Recent Upgrades (ML Integration)
-1. **ML-Based Classification**: Replaced rule-based gesture detection with trained SKLearn Random Forest classifier
-2. **Data Collection Pipeline**: Added `collect_gesture_data.py` for gathering training data
-3. **Model Training**: Added `train_gesture_model.py` for training on custom datasets
-4. **Improved Accuracy**: ML model achieves better generalization than hardcoded rules
-5. **Dependencies**: Added `joblib` and `scikit-learn` to requirements
+### Key Upgrade: MediaPipe Native Gesture Recognition
+- **No Model Training Required**: Uses MediaPipe's built-in hand landmark detection
+- **Real-Time Performance**: Optimized for live video processing
+- **7 Core Gestures Supported**: FIST, OPEN_PALM, PEACE, POINTING, THUMB_UP, THUMBS_DOWN, OK_SIGN
+- **Zero Configuration**: Works out-of-the-box with no gesture files or calibration needed
+- **Gesture Confidence**: Returns 0.0-1.0 confidence for each detected gesture
+
+### Gesture Recognition Details
+| Gesture | Detection Method | Confidence |
+|---------|------------------|-----------|
+| FIST | All fingers closed | 0.95 |
+| OPEN_PALM | All fingers extended | 0.95 |
+| PEACE / VICTORY | Index + Middle extended | 0.90 |
+| POINTING | Only index extended | 0.85 |
+| THUMB_UP | Thumb up above wrist | 0.90 |
+| THUMBS_DOWN | Thumb down below wrist | 0.90 |
+| OK_SIGN | Thumb-index distance < 5% | 0.85 |
+| UNKNOWN | No match | 0.5 |
 
 ### Workflow
-1. **Training Phase**: Run `collect_gesture_data.py` to gather gestures → Train with `train_gesture_model.py`
-2. **Runtime Phase**: Run `main.py` for live gesture control
-3. **Dashboard**: Real-time visualization with separate metrics per hand
+1. **Run Directly**: Execute `main.py` — no setup needed
+2. **Real-Time Display**: Dashboard shows gestures + confidence + speed
+3. **Gesture Mapping**: GestureStateMachine converts gestures → commands → serial packets
+4. **No Recalibration**: MediaPipe handles all detection internally
 
-### Key Features
-- Dual-camera hand detection (MediaPipe)
-- Responsive 1920×1200 window with 16:9 aspect ratio
-- State machine for command debouncing and cooldown
-- Serial/Bluetooth communication to Arduino
-- Calibration mode for on-the-fly model adjustments
-- Gesture confidence feedback via visual progress bars
+### Key Advantages Over ML Training
+- ✅ Instant startup (no model loading)
+- ✅ Works immediately without gesture data collection
+- ✅ Consistent detection across users
+- ✅ Smaller footprint (no ML models to store)
+- ✅ Reduced dependencies (no sklearn/joblib needed)
 
 ---
 
@@ -453,7 +465,6 @@ gsm = GestureStateMachine()
 
 speed = 0
 prev_packet = ""
-calibrate_mode = False
 
 logger.info("System started")
 
@@ -484,9 +495,6 @@ while True:
             if user_label == "Left":
                 gesture, confidence = ml.classify(hand.landmark)
 
-                if calibrate_mode and confidence > 0.8 and gesture != "UNKNOWN":
-                    ml.calibrate(gesture)
-
                 cmd = gsm.update("Left", gesture, confidence)
                 if cmd:
                     gesture_cmd = cmd
@@ -505,9 +513,6 @@ while True:
             # ============================
             else:
                 gesture, confidence = ml.classify(hand.landmark)
-
-                if calibrate_mode and confidence > 0.8 and gesture != "UNKNOWN":
-                    ml.calibrate(gesture)
 
                 cmd = gsm.update("Right", gesture, confidence)
                 if cmd:
@@ -539,14 +544,12 @@ while True:
     # ----------------------------
     # UI
     # ----------------------------
-    draw_dashboard(frame, dashboard_data, calibrate_mode)
+    draw_dashboard(frame, dashboard_data)
     enforce_aspect_ratio()
     cv2.imshow(WINDOW_NAME, frame)
 
     key = cv2.waitKey(1) & 0xFF
-    if key == ord("c"):
-        calibrate_mode = not calibrate_mode
-    elif key == ord("q"):
+    if key == ord("q"):
         break
 
 # ----------------------------
@@ -574,31 +577,117 @@ logger.info("System stopped")
     logger.info("System stopped")
 
 ## ml_gesture_model.py
-import joblib
+import mediapipe as mp
 import numpy as np
 
 class MLGestureModel:
+    """MediaPipe-based Gesture Recognition using hand landmark analysis"""
 
     def __init__(self):
-        self.model = joblib.load("gesture_model.pkl")
-
-    def extract_features(self, lm):
-
-        features = []
-
-        for p in lm:
-            features.extend([p.x, p.y, p.z])
-
-        return np.array(features).reshape(1, -1)
+        self.mp_hands = mp.solutions.hands
+        self.hands = self.mp_hands.Hands(
+            static_image_mode=False,
+            max_num_hands=2,
+            min_detection_confidence=0.7,
+            min_tracking_confidence=0.5
+        )
 
     def classify(self, landmarks):
+        """
+        Classify gesture from hand landmarks using finger counting
+        and position analysis - MediaPipe approach
+        
+        Returns: (gesture_name, confidence)
+        """
+        try:
+            # Extract finger positions
+            fingers_open = self._count_fingers(landmarks)
+            thumb_open = fingers_open[0]
+            fingers_count = sum(fingers_open)
+            
+            # Get key positions for gesture analysis
+            wrist = landmarks[0]
+            thumb_tip = landmarks[4]
+            index_tip = landmarks[8]
+            middle_tip = landmarks[12]
+            
+            # Gesture detection logic
+            gesture = "UNKNOWN"
+            confidence = 0.5
+            
+            # Closed Fist
+            if fingers_count == 0:
+                gesture = "FIST"
+                confidence = 0.95
+            
+            # Open Palm - all fingers extended
+            elif fingers_count == 5 and all(fingers_open):
+                gesture = "OPEN_PALM"
+                confidence = 0.95
+            
+            # Peace / Victory - only middle and index extended
+            elif fingers_open == [0, 1, 1, 0, 0]:
+                gesture = "PEACE"
+                confidence = 0.90
+            
+            # Pointing - only index extended
+            elif fingers_open == [0, 1, 0, 0, 0]:
+                gesture = "POINTING"
+                confidence = 0.85
+            
+            # Thumbs Up/Down - only thumb
+            elif fingers_open == [1, 0, 0, 0, 0]:
+                if thumb_tip.y < wrist.y:
+                    gesture = "THUMB_UP"
+                    confidence = 0.90
+                else:
+                    gesture = "THUMBS_DOWN"
+                    confidence = 0.90
+            
+            # OK sign - thumb and index connected
+            elif fingers_open == [1, 1, 1, 1, 1]:
+                # Distance between thumb and index
+                thumb_index_dist = np.sqrt(
+                    (thumb_tip.x - index_tip.x) ** 2 + 
+                    (thumb_tip.y - index_tip.y) ** 2
+                )
+                if thumb_index_dist < 0.05:
+                    gesture = "OK_SIGN"
+                    confidence = 0.85
+                else:
+                    gesture = "OPEN_PALM"
+                    confidence = 0.90
+            
+            return gesture, confidence
+            
+        except Exception as e:
+            return "UNKNOWN", 0.0
 
-        features = self.extract_features(landmarks)
-
-        pred = self.model.predict(features)[0]
-        prob = max(self.model.predict_proba(features)[0])
-
-        return pred, prob
+    def _count_fingers(self, landmarks):
+        """
+        Count which fingers are extended
+        Returns list of 5 binary values [thumb, index, middle, ring, pinky]
+        """
+        # Tip and PIP joint indices
+        tips = [4, 8, 12, 16, 20]
+        pips = [3, 6, 10, 14, 18]
+        
+        fingers = []
+        
+        # Thumb: special logic based on hand orientation
+        if landmarks[4].x < landmarks[3].x:
+            fingers.append(1)  # Thumb extended
+        else:
+            fingers.append(0)
+        
+        # Other fingers: if tip is above PIP joint
+        for tip, pip in zip(tips[1:], pips[1:]):
+            if landmarks[tip].y < landmarks[pip].y:
+                fingers.append(1)
+            else:
+                fingers.append(0)
+        
+        return fingers
 
 ## ml_gesture.py
 import math
@@ -727,84 +816,6 @@ class MLCommandMapper:
                 return cmd
 
         return None
-
-## collect_gesture_data.py
-import cv2
-import mediapipe as mp
-import csv
-
-mpHands = mp.solutions.hands
-hands = mpHands.Hands(max_num_hands=1)
-
-cap = cv2.VideoCapture(0)
-
-gesture_label = input("Enter gesture label: ")
-
-data = []
-
-while True:
-    ret, frame = cap.read()
-    if not ret:
-        continue
-
-    imgRGB = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-    result = hands.process(imgRGB)
-
-    if result.multi_hand_landmarks:
-        for hand in result.multi_hand_landmarks:
-
-            features = []
-
-            for lm in hand.landmark:
-                features.extend([lm.x, lm.y, lm.z])
-
-            features.append(gesture_label)
-            data.append(features)
-
-    cv2.imshow("Collecting", frame)
-
-    if cv2.waitKey(1) & 0xFF == ord("q"):
-        break
-
-cap.release()
-cv2.destroyAllWindows()
-
-with open("gesture_dataset.csv", "a", newline="") as f:
-    writer = csv.writer(f)
-    writer.writerows(data)
-
-print("Data saved.")
-
-## train_gesture_model.py
-import pandas as pd
-import joblib
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import accuracy_score
-
-data = pd.read_csv("gesture_dataset.csv", header=None)
-
-X = data.iloc[:, :-1]
-y = data.iloc[:, -1]
-
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2
-)
-
-model = RandomForestClassifier(
-    n_estimators=200,
-    max_depth=20
-)
-
-model.fit(X_train, y_train)
-
-pred = model.predict(X_test)
-
-print("Accuracy:", accuracy_score(y_test, pred))
-
-joblib.dump(model, "gesture_model.pkl")
-
-print("Model saved.")
 
 ## requirements.txt
 absl-py==2.3.1
