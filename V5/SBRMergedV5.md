@@ -7,19 +7,23 @@ with open("config.json") as f:
     CONFIG = json.load(f)
 
 WINDOW_NAME = "Hand Debug"
-ASPECT_RATIO = 16 / 12
+ASPECT_RATIO = 16 / 9
 
 _last_size = None
 
 def init_camera():
-    cap = cv2.VideoCapture(CONFIG["camera"]["index"])
+    cap = cv2.VideoCapture(CONFIG.get("camera", {}).get("index", 0))
 
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, CONFIG["camera"]["width"])
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, CONFIG["camera"]["height"])
+    # default resolution fallback to 1920x1200 if not specified
+    width = CONFIG.get("camera", {}).get("width", 1920)
+    height = CONFIG.get("camera", {}).get("height", 1200)
+
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
 
     cv2.namedWindow(WINDOW_NAME, cv2.WINDOW_NORMAL)
 
-    # Initial window size (16:12)
+    # Initial window size (16:9)
     cv2.resizeWindow(
         WINDOW_NAME,
         CONFIG["camera"]["width"],
@@ -70,8 +74,8 @@ def enforce_aspect_ratio():
 
   "camera": {
     "index": 0,
-    "width": 1050,
-    "height": 1680,
+    "width": 1920,
+    "height": 1200,
     "fps": 60
   },
 
@@ -87,7 +91,7 @@ def enforce_aspect_ratio():
   "stability_frames": 6,
 
   "dashboard": {
-    "font_scale": 0.35,
+    "font_scale": 0.1,
     "thickness": 1,
     "margin_top_ratio": 0.05,
     "margin_left_ratio": 0.01,
@@ -106,75 +110,76 @@ GREEN = (0, 255, 0)
 def draw_dashboard(frame, data, calibrate_mode=False):
     h, w = frame.shape[:2]
 
+    # --- Layout constants ---
     font = cv2.FONT_HERSHEY_SIMPLEX
     scale = max(0.7, h / 900)
     thickness = 2
     line_h = int(h * 0.06)
-
-    x = int(w * 0.02)
-    y = int(h * 0.08)
-
+    
+    # Responsive dimensions
+    padding = int(w * 0.02)
+    bar_height = int(h * 0.025)
+    bar_width = int(w * 0.20)
+    section_spacing = int(line_h * 1.0)
+    line_spacing = int(line_h * 0.5)
+    
+    # Column widths for side-by-side layout
+    col_width = int(w / 2)
+    start_y = int(h * 0.08)
+    
+    # --- Draw each hand in column layout ---
+    col_index = 0
     for hand, values in data.items():
-        # ----------------------------
+        x = padding + (col_index * col_width)
+        y = start_y
+        
         # Hand header
-        # ----------------------------
         header = f"{hand} HAND"
         cv2.putText(frame, header, (x, y),
                     font, scale, BLACK, thickness + 1)
-        y += int(line_h * 0.7)
-
-        # ----------------------------
+        y += section_spacing
+        
         # Gesture
-        # ----------------------------
         gesture = values.get("Gesture", "-")
         conf = values.get("Confidence", 0.0)
-
+        
         cv2.putText(frame, f"Gesture: {gesture}", (x, y),
                     font, scale, BLACK, thickness)
-        y += int(line_h * 0.6)
-
-        # ----------------------------
+        y += line_spacing
+        
         # Confidence bar
-        # ----------------------------
-        bar_w = int(w * 0.25)
-        filled = int(bar_w * min(conf, 1.0))
-
+        filled = int(bar_width * min(conf, 1.0))
         bar_y1 = y
-        bar_y2 = y + 18
-
-        cv2.rectangle(frame, (x, bar_y1), (x + bar_w, bar_y2),
+        bar_y2 = y + bar_height
+        
+        cv2.rectangle(frame, (x, bar_y1), (x + bar_width, bar_y2),
                       GRAY, 1)
         cv2.rectangle(frame, (x, bar_y1), (x + filled, bar_y2),
                       GREEN, -1)
-
+        
         cv2.putText(frame, f"{conf:.2f}",
-                    (x + bar_w + 10, bar_y2),
+                    (x + bar_width + 10, bar_y2),
                     font, scale * 0.7, BLACK, 1)
+        y += section_spacing
+        
+        # Show Speed only for LEFT hand
+        if hand == "Left":
+            speed = values.get("Speed", "-")
+            cv2.putText(frame, f"Speed: {speed}", (x, y),
+                        font, scale, BLACK, thickness)
+        else:
+            # Show CMD only for RIGHT hand
+            cmd = values.get("CMD", "-")
+            cv2.putText(frame, f"CMD: {cmd}", (x, y),
+                        font, scale, BLACK, thickness)
+        
+        col_index += 1
 
-        y += line_h
-
-        # ----------------------------
-        # Command / Speed
-        # ----------------------------
-        cmd = values.get("CMD", "-")
-        speed = values.get("Speed", "-")
-
-        cv2.putText(frame, f"CMD: {cmd}", (x, y),
-                    font, scale, BLACK, thickness)
-        y += int(line_h * 0.8)
-
-        cv2.putText(frame, f"Speed: {speed}", (x, y),
-                    font, scale, BLACK, thickness)
-
-        y += int(line_h * 1.2)
-
-    # ----------------------------
-    # Calibration indicator
-    # ----------------------------
+    # --- Calibration indicator ---
     if calibrate_mode:
         txt = "CALIBRATION MODE ACTIVE"
         cv2.putText(frame, txt,
-                    (int(w * 0.3), int(h * 0.95)),
+                    (int(w * 0.25), int(h * 0.95)),
                     font, scale, BLACK, thickness + 1)
 
 
@@ -365,139 +370,163 @@ def get_logger():
     return logging.getLogger("GESTURE_CTRL")
 
 ## main.py
-    import cv2
-    import json
-    import warnings
-    import os
+import cv2
+import json
+import warnings
+import os
 
-    warnings.filterwarnings("ignore", category=UserWarning, module="google.protobuf")
+warnings.filterwarnings("ignore", category=UserWarning, module="google.protobuf")
 
-    from camera_config import init_camera, WINDOW_NAME, enforce_aspect_ratio
-    from serial_comm import SerialComm
-    from hand_detector import HandDetector
-    from gesture_logic import count_fingers, speed_from_fingers
-    from ml_gesture import MLGesture
-    from gesture_state_machine import GestureStateMachine
-    from dashboard import draw_dashboard
-    from logger_config import get_logger
+from camera_config import init_camera, WINDOW_NAME, enforce_aspect_ratio
+from serial_comm import SerialComm
+from hand_detector import HandDetector
+from gesture_logic import count_fingers, speed_from_fingers
+from ml_gesture import MLGesture
+from gesture_state_machine import GestureStateMachine
+from dashboard import draw_dashboard
+from logger_config import get_logger
 
-    logger = get_logger()
+logger = get_logger()
 
-    # ----------------------------
-    # Load configuration
-    # ----------------------------
-    CONFIG_FILE = "config.json"
-    config = {}
+# ----------------------------
+# Load configuration
+# ----------------------------
+CONFIG_FILE = "config.json"
+config = {}
 
-    if os.path.exists(CONFIG_FILE):
-        try:
-            with open(CONFIG_FILE, "r") as f:
-                config = json.load(f)
-        except Exception as e:
-            logger.warning(f"Failed to load {CONFIG_FILE}: {e}")
+if os.path.exists(CONFIG_FILE):
+    try:
+        with open(CONFIG_FILE, "r") as f:
+            config = json.load(f)
+    except Exception as e:
+        logger.warning(f"Failed to load {CONFIG_FILE}: {e}")
 
-    # ----------------------------
-    # Serial
-    # ----------------------------
-    serial_comm = SerialComm(logger)
-    serial_comm.connect(config)
+# ----------------------------
+# Serial
+# ----------------------------
+serial_comm = SerialComm(logger)
+serial_comm.connect(config)
 
-    # ----------------------------
-    # Camera
-    # ----------------------------
-    cap = init_camera()
-    if not cap.isOpened():
-        logger.error("Camera failed")
-        exit(1)
+# ----------------------------
+# Camera
+# ----------------------------
+cap = init_camera()
+if not cap.isOpened():
+    logger.error("Camera failed")
+    exit(1)
 
-    # ----------------------------
-    # Logic
-    # ----------------------------
-    detector = HandDetector()
-    ml = MLGesture()
-    gsm = GestureStateMachine()
+# ----------------------------
+# Logic
+# ----------------------------
+detector = HandDetector()
+ml = MLGesture()
+gsm = GestureStateMachine()
 
-    speed = 0
-    prev_packet = ""
-    calibrate_mode = False
+speed = 0
+prev_packet = ""
+calibrate_mode = False
 
-    logger.info("System started")
+logger.info("System started")
 
-    # ----------------------------
-    # Main Loop
-    # ----------------------------
-    while True:
-        ret, frame = cap.read()
-        if not ret:
-            continue
+# ----------------------------
+# Main Loop
+# ----------------------------
+while True:
+    ret, frame = cap.read()
+    if not ret:
+        continue
 
-        imgRGB = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        result = detector.detect(imgRGB)
+    imgRGB = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+    result = detector.detect(imgRGB)
 
-        dashboard_data = {}
-        gesture_cmd = None
+    dashboard_data = {}
+    gesture_cmd = None
 
-        if result.multi_hand_landmarks:
-            hand_data = {}
+    if result.multi_hand_landmarks:
+        hand_data = {}
 
-            for i, hand in enumerate(result.multi_hand_landmarks):
-                raw_label = result.multi_handedness[i].classification[0].label
-                user_label = "Right" if raw_label == "Left" else "Left"
+        for i, hand in enumerate(result.multi_hand_landmarks):
+            raw_label = result.multi_handedness[i].classification[0].label
+            user_label = "Right" if raw_label == "Left" else "Left"
 
-                # ============================
-                # LEFT HAND → SPEED ONLY
-                # ============================
-                if user_label == "Left":
-                    fingers = count_fingers(hand.landmark, raw_label)
-                    speed = speed_from_fingers(fingers)
+            # ============================
+            # LEFT HAND → SPEED ONLY
+            # ============================
+            if user_label == "Left":
+                gesture, confidence = ml.classify(hand.landmark)
 
-                    hand_data[user_label] = {
-                        "Gesture": "-",
-                        "Confidence": 0.0,
-                        "CMD": "-",
-                        "Speed": speed
-                    }
+                if calibrate_mode and confidence > 0.8 and gesture != "UNKNOWN":
+                    ml.calibrate(gesture)
 
-                # ============================
-                # RIGHT HAND → COMMANDS ONLY
-                # ============================
-                else:
-                    gesture, confidence = ml.classify(hand.landmark)
+                cmd = gsm.update("Left", gesture, confidence)
+                if cmd:
+                    gesture_cmd = cmd
 
-                    if calibrate_mode and confidence > 0.8 and gesture != "UNKNOWN":
-                        ml.calibrate(gesture)
+                fingers = count_fingers(hand.landmark, raw_label)
+                speed = speed_from_fingers(fingers)
 
-                    cmd = gsm.update("Right", gesture, confidence)
-                    if cmd:
-                        gesture_cmd = cmd
+                hand_data[user_label] = {
+                    "Gesture": gesture,
+                    "Confidence": confidence,
+                    "Speed": speed,
+                }
 
-                    hand_data[user_label] = {
-                        "Gesture": gesture,
-                        "Confidence": confidence,
-                        "CMD": gesture_cmd if gesture_cmd else "-",
-                        "Speed": "-"
-                    }
+            # ============================
+            # RIGHT HAND → COMMANDS ONLY
+            # ============================
+            else:
+                gesture, confidence = ml.classify(hand.landmark)
 
-                detector.draw(frame, hand)
+                if calibrate_mode and confidence > 0.8 and gesture != "UNKNOWN":
+                    ml.calibrate(gesture)
 
-            dashboard_data = hand_data
+                cmd = gsm.update("Right", gesture, confidence)
+                if cmd:
+                    gesture_cmd = cmd
 
-            # ----------------------------
-            # Serial send
-            # ----------------------------
-            if gesture_cmd:
-                speed_level = max(0, min(5, speed // 50))
-                packet = f"{gesture_cmd},{speed_level}"
+                # right hand does not report speed at all
+                hand_data[user_label] = {
+                    "Gesture": gesture,
+                    "Confidence": confidence,
+                    "CMD": gesture_cmd if gesture_cmd else "-"
+                }
 
-                if packet != prev_packet:
-                    serial_comm.send(packet + "\n")
-                    logger.info(f"Command sent: {packet}")
-                    prev_packet = packet
+            detector.draw(frame, hand)
+
+        dashboard_data = hand_data
 
         # ----------------------------
-        # UI
+        # Serial send
         # ----------------------------
-        draw_dashboard(frame, dashboard_data, calibrate_mode)
+        if gesture_cmd:
+            speed_level = max(0, min(5, speed // 50))
+            packet = f"{gesture_cmd},{speed_level}"
+
+            if packet != prev_packet:
+                serial_comm.send(packet + "\n")
+                logger.info(f"Command sent: {packet}")
+                prev_packet = packet
+
+    # ----------------------------
+    # UI
+    # ----------------------------
+    draw_dashboard(frame, dashboard_data, calibrate_mode)
+    enforce_aspect_ratio()
+    cv2.imshow(WINDOW_NAME, frame)
+
+    key = cv2.waitKey(1) & 0xFF
+    if key == ord("c"):
+        calibrate_mode = not calibrate_mode
+    elif key == ord("q"):
+        break
+
+# ----------------------------
+# Cleanup
+# ----------------------------
+cap.release()
+serial_comm.close()
+cv2.destroyAllWindows()
+logger.info("System stopped")
         enforce_aspect_ratio()
         cv2.imshow(WINDOW_NAME, frame)
 
