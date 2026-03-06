@@ -1,3 +1,32 @@
+# SBR V5 - Smart Gesture Control System (Updated)
+
+## Overview
+V5 is an upgraded gesture recognition system that uses machine learning (Random Forest) for real-time hand gesture classification. The system supports dual-hand control:
+- **LEFT HAND**: Speed control (finger counting) + gesture recognition
+- **RIGHT HAND**: Command generation (gesture-based control)
+
+### Recent Upgrades (ML Integration)
+1. **ML-Based Classification**: Replaced rule-based gesture detection with trained SKLearn Random Forest classifier
+2. **Data Collection Pipeline**: Added `collect_gesture_data.py` for gathering training data
+3. **Model Training**: Added `train_gesture_model.py` for training on custom datasets
+4. **Improved Accuracy**: ML model achieves better generalization than hardcoded rules
+5. **Dependencies**: Added `joblib` and `scikit-learn` to requirements
+
+### Workflow
+1. **Training Phase**: Run `collect_gesture_data.py` to gather gestures → Train with `train_gesture_model.py`
+2. **Runtime Phase**: Run `main.py` for live gesture control
+3. **Dashboard**: Real-time visualization with separate metrics per hand
+
+### Key Features
+- Dual-camera hand detection (MediaPipe)
+- Responsive 1920×1200 window with 16:9 aspect ratio
+- State machine for command debouncing and cooldown
+- Serial/Bluetooth communication to Arduino
+- Calibration mode for on-the-fly model adjustments
+- Gesture confidence feedback via visual progress bars
+
+---
+
 ## camera_config.py
 
 import cv2
@@ -381,7 +410,7 @@ from camera_config import init_camera, WINDOW_NAME, enforce_aspect_ratio
 from serial_comm import SerialComm
 from hand_detector import HandDetector
 from gesture_logic import count_fingers, speed_from_fingers
-from ml_gesture import MLGesture
+from ml_gesture_model import MLGestureModel
 from gesture_state_machine import GestureStateMachine
 from dashboard import draw_dashboard
 from logger_config import get_logger
@@ -419,7 +448,7 @@ if not cap.isOpened():
 # Logic
 # ----------------------------
 detector = HandDetector()
-ml = MLGesture()
+ml = MLGestureModel()
 gsm = GestureStateMachine()
 
 speed = 0
@@ -543,6 +572,33 @@ logger.info("System stopped")
     serial_comm.close()
     cv2.destroyAllWindows()
     logger.info("System stopped")
+
+## ml_gesture_model.py
+import joblib
+import numpy as np
+
+class MLGestureModel:
+
+    def __init__(self):
+        self.model = joblib.load("gesture_model.pkl")
+
+    def extract_features(self, lm):
+
+        features = []
+
+        for p in lm:
+            features.extend([p.x, p.y, p.z])
+
+        return np.array(features).reshape(1, -1)
+
+    def classify(self, landmarks):
+
+        features = self.extract_features(landmarks)
+
+        pred = self.model.predict(features)[0]
+        prob = max(self.model.predict_proba(features)[0])
+
+        return pred, prob
 
 ## ml_gesture.py
 import math
@@ -672,6 +728,84 @@ class MLCommandMapper:
 
         return None
 
+## collect_gesture_data.py
+import cv2
+import mediapipe as mp
+import csv
+
+mpHands = mp.solutions.hands
+hands = mpHands.Hands(max_num_hands=1)
+
+cap = cv2.VideoCapture(0)
+
+gesture_label = input("Enter gesture label: ")
+
+data = []
+
+while True:
+    ret, frame = cap.read()
+    if not ret:
+        continue
+
+    imgRGB = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+    result = hands.process(imgRGB)
+
+    if result.multi_hand_landmarks:
+        for hand in result.multi_hand_landmarks:
+
+            features = []
+
+            for lm in hand.landmark:
+                features.extend([lm.x, lm.y, lm.z])
+
+            features.append(gesture_label)
+            data.append(features)
+
+    cv2.imshow("Collecting", frame)
+
+    if cv2.waitKey(1) & 0xFF == ord("q"):
+        break
+
+cap.release()
+cv2.destroyAllWindows()
+
+with open("gesture_dataset.csv", "a", newline="") as f:
+    writer = csv.writer(f)
+    writer.writerows(data)
+
+print("Data saved.")
+
+## train_gesture_model.py
+import pandas as pd
+import joblib
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score
+
+data = pd.read_csv("gesture_dataset.csv", header=None)
+
+X = data.iloc[:, :-1]
+y = data.iloc[:, -1]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2
+)
+
+model = RandomForestClassifier(
+    n_estimators=200,
+    max_depth=20
+)
+
+model.fit(X_train, y_train)
+
+pred = model.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, pred))
+
+joblib.dump(model, "gesture_model.pkl")
+
+print("Model saved.")
+
 ## requirements.txt
 absl-py==2.3.1
 attrs==25.4.0
@@ -680,6 +814,7 @@ contourpy==1.3.2
 cycler==0.12.1
 flatbuffers==25.12.19
 fonttools==4.61.1
+joblib==1.4.2
 kiwisolver==1.4.9
 matplotlib==3.10.8
 mediapipe==0.10.9
@@ -693,6 +828,7 @@ pycparser==2.23
 pyparsing==3.3.1
 pyserial==3.5
 python-dateutil==2.9.0.post0
+scikit-learn==1.6.0
 six==1.17.0
 sounddevice==0.5.3
 
