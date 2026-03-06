@@ -81,14 +81,22 @@ while True:
             # LEFT HAND → SPEED ONLY
             # ============================
             if user_label == "Left":
+                gesture, confidence = ml.classify(hand.landmark)
+
+                if calibrate_mode and confidence > 0.8 and gesture != "UNKNOWN":
+                    ml.calibrate(gesture)
+
+                cmd = gsm.update("Left", gesture, confidence)
+                if cmd:
+                    gesture_cmd = cmd
+
                 fingers = count_fingers(hand.landmark, raw_label)
                 speed = speed_from_fingers(fingers)
 
                 hand_data[user_label] = {
-                    "Gesture": "-",
-                    "Confidence": 0.0,
-                    "CMD": "-",
-                    "Speed": speed
+                    "Gesture": gesture,
+                    "Confidence": confidence,
+                    "Speed": speed,
                 }
 
             # ============================
@@ -104,11 +112,11 @@ while True:
                 if cmd:
                     gesture_cmd = cmd
 
+                # right hand does not report speed at all
                 hand_data[user_label] = {
                     "Gesture": gesture,
                     "Confidence": confidence,
-                    "CMD": gesture_cmd if gesture_cmd else "-",
-                    "Speed": "-"
+                    "CMD": gesture_cmd if gesture_cmd else "-"
                 }
 
             detector.draw(frame, hand)

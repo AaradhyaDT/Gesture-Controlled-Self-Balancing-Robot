@@ -5,19 +5,23 @@ with open("config.json") as f:
     CONFIG = json.load(f)
 
 WINDOW_NAME = "Hand Debug"
-ASPECT_RATIO = 16 / 12
+ASPECT_RATIO = 16 / 9
 
 _last_size = None
 
 def init_camera():
-    cap = cv2.VideoCapture(CONFIG["camera"]["index"])
+    cap = cv2.VideoCapture(CONFIG.get("camera", {}).get("index", 0))
 
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, CONFIG["camera"]["width"])
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, CONFIG["camera"]["height"])
+    # default resolution fallback to 1920x1200 if not specified
+    width = CONFIG.get("camera", {}).get("width", 1920)
+    height = CONFIG.get("camera", {}).get("height", 1200)
+
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
 
     cv2.namedWindow(WINDOW_NAME, cv2.WINDOW_NORMAL)
 
-    # Initial window size (16:12)
+    # Initial window size (16:9)
     cv2.resizeWindow(
         WINDOW_NAME,
         CONFIG["camera"]["width"],
