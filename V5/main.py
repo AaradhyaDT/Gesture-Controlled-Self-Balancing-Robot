@@ -9,7 +9,7 @@ from camera_config import init_camera, WINDOW_NAME, enforce_aspect_ratio
 from serial_comm import SerialComm
 from hand_detector import HandDetector
 from gesture_logic import count_fingers, speed_from_fingers
-from ml_gesture import MLGesture
+from ml_gesture_model import MLGestureModel
 from gesture_state_machine import GestureStateMachine
 from dashboard import draw_dashboard
 from logger_config import get_logger
@@ -47,7 +47,7 @@ if not cap.isOpened():
 # Logic
 # ----------------------------
 detector = HandDetector()
-ml = MLGesture()
+ml = MLGestureModel()
 gsm = GestureStateMachine()
 
 speed = 0
