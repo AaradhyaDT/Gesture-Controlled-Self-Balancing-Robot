@@ -1,304 +1,345 @@
-  //Code V6
+/*
+ * Gesture-Controlled Self-Balancing Robot
+ * Arduino Code  V6 Fixed
+ *
+ * Hardware:
+ *   Arduino UNO + CNC Shield V3
+ *   2x NEMA-17 + DRV8825 (X and Y axis slots)
+ *   MPU-6050 on I2C (A4=SDA, A5=SCL)
+ *   HC-05 on SoftwareSerial D10(RX), D11(TX)
+ *
+ * Fixes from SBR_5 / SBR_6:
+ *   [1] SoftwareSerial for HC-05 on D10/D11 (CNC Shield V3 safe pins)
+ *   [2] Serial buffer flush  prevents stale command queuing in 4ms loop
+ *   [3] motion_state persistence  command holds until next valid command arrives
+ *   [4] fabs() fix on pid_setpoint float comparison (was == 0, dangerous)
+ *   [5] SBR_6 PID gains applied (I=0.8, D=45)
+ *   [6] Turning L/R re-enabled
+ *   [7] Stop 'S' ramp re-enabled
+ *   [8] self_balance_pid_setpoint only adjusts when truly stopped
+ *
+ * Command protocol (single char + newline from Python):
+ *   'F' = Forward
+ *   'B' = Backward
+ *   'L' = Turn Left
+ *   'R' = Turn Right
+ *   'S' = Stop (ramp to zero)
+ */
+
+#include <Wire.h>
+#include <SoftwareSerial.h>
+
+// -------------------------------------------------------
+// HC-05 on CNC Shield V3 free pins D10(RX), D11(TX)
+// -------------------------------------------------------
+SoftwareSerial BT(10, 11);  // Arduino RX=10, TX=11
+
+// -------------------------------------------------------
+// MPU-6050
+// -------------------------------------------------------
+int gyro_address         = 0x68;
+int acc_calibration_value = -6204;  // Calibrate this for your specific MPU-6050
+
+// -------------------------------------------------------
+// PID Gains  V6 tuned values
+// Increase D if oscillations grow. Decrease I if robot drifts/winds up.
+// -------------------------------------------------------
+float pid_p_gain = 16.4832;
+float pid_i_gain = 0.8;      // reduced from 1.15 to reduce integral windup
+float pid_d_gain = 45;       // increased from 26 for better damping
+
+float turning_speed   = 900;   // differential speed for L/R turns
+float max_target_speed = 1500;
+
+// -------------------------------------------------------
+// State variables
+// -------------------------------------------------------
+byte  start, low_bat;
+byte  motion_state = 'S';   // persists last valid command (default: Stop)
+
+int left_motor,  throttle_left_motor,  throttle_counter_left_motor,  throttle_left_motor_memory;
+int right_motor, throttle_right_motor, throttle_counter_right_motor, throttle_right_motor_memory;
+
+int battery_voltage;
+int receive_counter;
+int gyro_pitch_data_raw, gyro_yaw_data_raw, accelerometer_data_raw;
+
+long gyro_yaw_calibration_value, gyro_pitch_calibration_value;
+
+unsigned long loop_timer;
+
+float angle_gyro, angle_acc, angle, self_balance_pid_setpoint;
+float pid_error_temp, pid_i_mem, pid_setpoint, gyro_input, pid_output, pid_last_d_error;
+float pid_output_left, pid_output_right;
+
+int   speed_m = 1000;     // max step rate (max 2500, keep at 1000 for safety)
+float pickup  = 0.009;    // setpoint increment per loop when moving
 
 
-  #include <Wire.h>
+// -------------------------------------------------------
+// SETUP
+// -------------------------------------------------------
+void setup() {
+  Serial.begin(9600);   // USB debug only  not used for HC-05
+  BT.begin(9600);       // HC-05 Bluetooth
 
-  int gyro_address = 0x68;
-  int acc_calibration_value = -6204;                            //Enter the accelerometer calibration value
+  Wire.begin();
+  TWBR = 12;            // 400kHz I2C
 
-  //Various settings
-  float pid_p_gain = 16.0;         // slightly reduced P to help damp oscillation
-  float pid_i_gain = 0.5;         // lower I to reduce buildup and oscillation
-  float pid_d_gain = 30;          // lower D for smoother response
-  float turning_speed = 900;      //Turning speed (900) kept for reference
-  float max_target_speed = 1500;  //Max target speed (1500)
+  // Timer 2 setup for stepper ISR
+  TCCR2A = 0;
+  TCCR2B = 0;
+  TIMSK2 |= (1 << OCIE2A);
+  TCCR2B |= (1 << CS21);
+  OCR2A   = 39;
+  TCCR2A |= (1 << WGM21);
 
-  byte start, received_byte, low_bat;
+  // Wake MPU-6050
+  Wire.beginTransmission(gyro_address);
+  Wire.write(0x6B); Wire.write(0x00);
+  Wire.endTransmission();
 
-  int left_motor, throttle_left_motor, throttle_counter_left_motor, throttle_left_motor_memory;
-  int right_motor, throttle_right_motor, throttle_counter_right_motor, throttle_right_motor_memory;
-  int battery_voltage;
-  int receive_counter;
-  int gyro_pitch_data_raw, gyro_yaw_data_raw, accelerometer_data_raw;
+  // Gyro full scale 70/s
+  Wire.beginTransmission(gyro_address);
+  Wire.write(0x1B); Wire.write(0x00);
+  Wire.endTransmission();
 
-  // speed value sent by host (0..255)
-  int pid_target_speed = 0;
+  // Accel full scale g
+  Wire.beginTransmission(gyro_address);
+  Wire.write(0x1C); Wire.write(0x08);
+  Wire.endTransmission();
 
-  long gyro_yaw_calibration_value, gyro_pitch_calibration_value;
+  // DLPF ~43Hz
+  Wire.beginTransmission(gyro_address);
+  Wire.write(0x1A); Wire.write(0x03);
+  Wire.endTransmission();
 
-  unsigned long loop_timer;
+  // CNC Shield V3: X=D2/D5, Y=D3/D6, ENABLE=D8
+  pinMode(2, OUTPUT);
+  pinMode(3, OUTPUT);
+  pinMode(5, OUTPUT);
+  pinMode(6, OUTPUT);
+  pinMode(8, OUTPUT);
+  digitalWrite(8, LOW);  // Enable stepper drivers (active LOW)
 
-  float angle_gyro, angle_acc, angle, self_balance_pid_setpoint;
-  float pid_error_temp, pid_i_mem, pid_setpoint, gyro_input, pid_output, pid_last_d_error;
-  float pid_output_left, pid_output_right;
-  int speed_m = 1000; //max 2500
-  float pickup = 0.05; // faster ramp rate (was 0.009)
-
-  void setup() {
-    Serial.begin(9600);
-    Wire.begin();
-    TWBR = 12;
-
-    TCCR2A = 0;
-    TCCR2B = 0;
-    TIMSK2 |= (1 << OCIE2A);
-    TCCR2B |= (1 << CS21);
-    OCR2A = 39;
-    TCCR2A |= (1 << WGM21);
-
-    //By default the MPU-6050 sleeps. So we have to wake it up.
+  // Gyro calibration  500 samples
+  for (receive_counter = 0; receive_counter < 500; receive_counter++) {
+    if (receive_counter % 15 == 0) digitalWrite(13, !digitalRead(13));
     Wire.beginTransmission(gyro_address);
-    Wire.write(0x6B);
-    Wire.write(0x00);
+    Wire.write(0x43);
     Wire.endTransmission();
-    Wire.beginTransmission(gyro_address);
-    Wire.write(0x1B);
-    Wire.write(0x00);
-    Wire.endTransmission();
+    Wire.requestFrom(gyro_address, 4);
+    gyro_yaw_calibration_value   += Wire.read() << 8 | Wire.read();
+    gyro_pitch_calibration_value += Wire.read() << 8 | Wire.read();
+    delayMicroseconds(3700);
+  }
+  gyro_pitch_calibration_value /= 500;
+  gyro_yaw_calibration_value   /= 500;
 
-    Wire.beginTransmission(gyro_address);
-    Wire.write(0x1C);
-    Wire.write(0x08);
-    Wire.endTransmission();
-    //Set some filtering to improve the raw data.
-    Wire.beginTransmission(gyro_address);
-    Wire.write(0x1A);
-    Wire.write(0x03);
-    Wire.endTransmission();
-    // internally CNC shiled pins are connected to 2,3,5,6 for step and dir
-    pinMode(2, OUTPUT);                                                       //Configure digital poort 2 as output
-    pinMode(3, OUTPUT);                                                       //Configure digital poort 3 as output
-    pinMode(5, OUTPUT);                                                       //Configure digital poort 5 as output
-    pinMode(6, OUTPUT);                                                       //Configure digital poort 6 as output
+  loop_timer = micros() + 4000;
+  Serial.println("SBR V6 Ready");
+}
 
-    for (receive_counter = 0; receive_counter < 500; receive_counter++) {     //Create 500 loops
-      if (receive_counter % 15 == 0)digitalWrite(13, !digitalRead(13));       //Change the state of the LED every 15 loops to make the LED blink fast
-      Wire.beginTransmission(gyro_address);                                   //Start communication with the gyro
-      Wire.write(0x43);                                                       //Start reading the Who_am_I register 75h
-      Wire.endTransmission();                                                 //End the transmission
-      Wire.requestFrom(gyro_address, 4);                                      //Request 2 bytes from the gyro
-      gyro_yaw_calibration_value += Wire.read() << 8 | Wire.read();           //Combine the two bytes to make one integer
-      gyro_pitch_calibration_value += Wire.read() << 8 | Wire.read();         //Combine the two bytes to make one integer
-      delayMicroseconds(3700);                                                //Wait for 3700 microseconds to simulate the main program loop time
+
+// -------------------------------------------------------
+// MAIN LOOP  runs every 4ms (250Hz)
+// -------------------------------------------------------
+void loop() {
+
+  // -------------------------------------------------------
+  // [FIX 1+2] Read BT serial  flush stale bytes, keep last valid command
+  // -------------------------------------------------------
+  if (BT.available()) {
+    while (BT.available() > 1) BT.read();   // flush queue, keep newest
+    byte incoming = BT.read();
+    // Only update motion_state for valid commands
+    if (incoming == 'F' || incoming == 'B' ||
+        incoming == 'L' || incoming == 'R' ||
+        incoming == 'S') {
+      motion_state = incoming;
     }
-    gyro_pitch_calibration_value /= 500;                                      //Divide the total value by 500 to get the avarage gyro offset
-    gyro_yaw_calibration_value /= 500;                                        //Divide the total value by 500 to get the avarage gyro offset
-
-    loop_timer = micros() + 4000;                                             //Set the loop_timer variable at the next end loop time
-
   }
 
-  ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  //Main program loop
-  ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  void loop() {
-    if (Serial.available()) {                                                 //If there is serial data available
-      // read a whole packet terminated by newline
-      String packet = Serial.readStringUntil('\n');
-      if (packet.length() > 0) {
-        received_byte = packet.charAt(0);
-        // parse optional speed byte(s); default to full if none given
-        if (packet.length() == 1) {
-          pid_target_speed = 255;
-        } else {
-          int sp = packet.substring(1).toInt();
-          pid_target_speed = constrain(sp, 0, 255);
-        }
-        Serial.write('A'); // acknowledge
-      }
-    }
+  // -------------------------------------------------------
+  // ANGLE CALCULATION
+  // -------------------------------------------------------
+  Wire.beginTransmission(gyro_address);
+  Wire.write(0x3F);
+  Wire.endTransmission();
+  Wire.requestFrom(gyro_address, 2);
+  accelerometer_data_raw  = Wire.read() << 8 | Wire.read();
+  accelerometer_data_raw += acc_calibration_value;
+  accelerometer_data_raw  = constrain(accelerometer_data_raw, -8200, 8200);
 
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    //Angle calculations
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    Wire.beginTransmission(gyro_address);                                     //Start communication with the gyro
-    Wire.write(0x3F);                                                         //Start reading at register 3F
-    Wire.endTransmission();                                                   //End the transmission
-    Wire.requestFrom(gyro_address, 2);                                        //Request 2 bytes from the gyro
-    accelerometer_data_raw = Wire.read() << 8 | Wire.read();                  //Combine the two bytes to make one integer
-    accelerometer_data_raw += acc_calibration_value;                          //Add the accelerometer calibration value
-    if (accelerometer_data_raw > 8200) {
-      accelerometer_data_raw = 8200;          //Prevent division by zero by limiting the acc data to +/-8200;
-    }
-    if (accelerometer_data_raw < -8200) {
-      accelerometer_data_raw = -8200;        //Prevent division by zero by limiting the acc data to +/-8200;
-    }
+  angle_acc = asin((float)accelerometer_data_raw / 8200.0) * 57.296;
 
-    angle_acc = asin((float)accelerometer_data_raw / 8200.0) * 57.296;        //Calculate the current angle according to the accelerometer
+  if (start == 0 && angle_acc > -0.5 && angle_acc < 0.5) {
+    angle_gyro = angle_acc;
+    start = 1;
+  }
 
-    if (start == 0 && angle_acc > -0.5 && angle_acc < 0.5) {                  //If the accelerometer angle is almost 0
-      angle_gyro = angle_acc;                                                 //Load the accelerometer angle in the angle_gyro variable
-      start = 1;                                                              //Set the start variable to start the PID controller
-    }
+  Wire.beginTransmission(gyro_address);
+  Wire.write(0x43);
+  Wire.endTransmission();
+  Wire.requestFrom(gyro_address, 4);
+  gyro_yaw_data_raw   = Wire.read() << 8 | Wire.read();
+  gyro_pitch_data_raw = Wire.read() << 8 | Wire.read();
 
-    Wire.beginTransmission(gyro_address);                                     //Start communication with the gyro
-    Wire.write(0x43);                                                         //Start reading at register 43
-    Wire.endTransmission();                                                   //End the transmission
-    Wire.requestFrom(gyro_address, 4);                                        //Request 4 bytes from the gyro
-    gyro_yaw_data_raw = Wire.read() << 8 | Wire.read();                       //Combine the two bytes to make one integer
-    gyro_pitch_data_raw = Wire.read() << 8 | Wire.read();                     //Combine the two bytes to make one integer
+  gyro_pitch_data_raw -= gyro_pitch_calibration_value;
+  angle_gyro          += gyro_pitch_data_raw * 0.000031;
+  gyro_yaw_data_raw   -= gyro_yaw_calibration_value;
 
-    gyro_pitch_data_raw -= gyro_pitch_calibration_value;                      //Add the gyro calibration value
-    angle_gyro += gyro_pitch_data_raw * 0.000031;                             //Calculate the traveled during this loop angle and add this to the angle_gyro variable
+  // Complementary filter  99.96% gyro, 0.04% accel
+  angle_gyro = angle_gyro * 0.9996 + angle_acc * 0.0004;
 
-    gyro_yaw_data_raw -= gyro_yaw_calibration_value;                          //Add the gyro calibration value
-    //  angle_gyro -= gyro_yaw_data_raw * 0.0000003;                          //Compensate the gyro offset when the robot is rotating
+  // -------------------------------------------------------
+  // PID CALCULATION
+  // -------------------------------------------------------
+  pid_error_temp = angle_gyro - self_balance_pid_setpoint - pid_setpoint;
 
-    angle_gyro = angle_gyro * 0.9996 + angle_acc * 0.0004;                    //Correct the drift of the gyro angle with the accelerometer angle
-    pid_error_temp = angle_gyro - self_balance_pid_setpoint - pid_setpoint;
-    if (pid_output > 10 || pid_output < -10) {
-      pid_error_temp += pid_output * 0.015 ;
-    }
+  // Output-based error correction for large deviations
+  if (pid_output > 10 || pid_output < -10) {
+    pid_error_temp += pid_output * 0.015;
+  }
 
-    pid_i_mem += pid_i_gain * pid_error_temp;
-    if (pid_i_mem > speed_m) {
-      pid_i_mem = speed_m;
-    }
-    else if (pid_i_mem < -speed_m) {
-      pid_i_mem = -speed_m;
-    }
-    //Calculate the PID output value
-    pid_output = pid_p_gain * pid_error_temp + pid_i_mem + pid_d_gain * (pid_error_temp - pid_last_d_error);
-    if (pid_output > speed_m) {
-      pid_output = speed_m;
-    }
-    else if (pid_output < -speed_m) {
-      pid_output = -speed_m;
-    }
+  pid_i_mem += pid_i_gain * pid_error_temp;
+  pid_i_mem  = constrain(pid_i_mem, -speed_m, speed_m);
 
-    pid_last_d_error = pid_error_temp;
+  pid_output = pid_p_gain * pid_error_temp
+             + pid_i_mem
+             + pid_d_gain * (pid_error_temp - pid_last_d_error);
+  pid_output = constrain(pid_output, -speed_m, speed_m);
 
-    if (pid_output < 5 && pid_output > -5) {
-      pid_output = 0;
-    }
+  pid_last_d_error = pid_error_temp;
 
-    if (angle_gyro > 40 || angle_gyro < -40 || start == 0 || low_bat == 1) {
-      pid_output = 0;
-      pid_i_mem = 0;
-      start = 0;
-      self_balance_pid_setpoint = 0;
-    }
+  // Dead zone  ignore tiny outputs
+  if (pid_output > -5 && pid_output < 5) pid_output = 0;
 
-  pid_output_left = pid_output;
+  // Fall detection / safety reset
+  if (angle_gyro > 40 || angle_gyro < -40 || start == 0 || low_bat == 1) {
+    pid_output = 0;
+    pid_i_mem  = 0;
+    start      = 0;
+    self_balance_pid_setpoint = 0;
+  }
+
+  pid_output_left  = pid_output;
   pid_output_right = pid_output;
 
-  // optional turning; not used for two‑gesture interface but kept
-  // if (received_byte == 82) {
-  //   pid_output_left += turning_speed;
-  //   pid_output_right -= turning_speed;
-  // }
-  // if (received_byte == 76) {
-  //   pid_output_left -= turning_speed;
-  //   pid_output_right += turning_speed;
-  // }
+  // -------------------------------------------------------
+  // MOTION COMMANDS  uses persistent motion_state
+  // -------------------------------------------------------
 
-  // translate direction + host speed into a desired setpoint
-  static float last_desired_setpoint = 0;
-  float desired_setpoint = 0;
-  if (received_byte == 'F') {
-    desired_setpoint = -((float)pid_target_speed / 255.0) * max_target_speed;
-  } else if (received_byte == 'B') {
-    desired_setpoint = ((float)pid_target_speed / 255.0) * max_target_speed;
-  } else if (received_byte == 'S') {
-    desired_setpoint = 0;
-  }
-  // if the host changes target abruptly, clear integral to avoid a big overshoot
-  if (fabs(desired_setpoint - last_desired_setpoint) > 100) {
-    pid_i_mem = 0;
-  }
-  last_desired_setpoint = desired_setpoint;
-
-  // ramp setpoint toward desired value (pickup defines ramp rate)
-  if (pid_setpoint < desired_setpoint) {
-    pid_setpoint += pickup;
-  } else if (pid_setpoint > desired_setpoint) {
-    pid_setpoint -= pickup;
+  // TURN LEFT
+  if (motion_state == 'L') {
+    pid_output_left  -= turning_speed;
+    pid_output_right += turning_speed;
   }
 
-  // emergency stop
-  if (received_byte == 'E') {
-    pid_output = 0;
-    pid_i_mem = 0;
-    pid_setpoint = 0;
-    self_balance_pid_setpoint = 0;
-    start = 0;
-  }
-    if (pid_output_left > 0) {
-      pid_output_left = speed_m - (1 / (pid_output_left + 9)) * 5500;
-    }
-    else if (pid_output_left < 0) {
-      pid_output_left = -speed_m - (1 / (pid_output_left - 9)) * 5500;
-    }
-
-    if (pid_output_right > 0) {
-      pid_output_right = speed_m - (1 / (pid_output_right + 9)) * 5500;
-    }
-    else if (pid_output_right < 0) {
-      pid_output_right = -speed_m - (1 / (pid_output_right - 9)) * 5500;
-    }
-
-    //Calculate the needed pulse time for the left and right stepper motor controllers
-    if (pid_output_left > 0) {
-      left_motor = speed_m - pid_output_left;
-    }
-    else if (pid_output_left < 0) {
-      left_motor = -speed_m - pid_output_left;
-    }
-    else {
-      left_motor = 0;
-    }
-
-    if (pid_output_right > 0) {
-      right_motor = speed_m - pid_output_right;
-    }
-    else if (pid_output_right < 0) {
-      right_motor = -speed_m - pid_output_right;
-    }
-    else {
-      right_motor = 0;
-    }
-    //Serial.println(left_motor);
-    throttle_left_motor = left_motor;
-    throttle_right_motor = right_motor;
-    while (loop_timer > micros());
-    loop_timer += 4000;
+  // TURN RIGHT
+  if (motion_state == 'R') {
+    pid_output_left  += turning_speed;
+    pid_output_right -= turning_speed;
   }
 
-
-  ISR(TIMER2_COMPA_vect) {
-    //Left motor pulse calculations
-    throttle_counter_left_motor ++;
-    if (throttle_counter_left_motor > throttle_left_motor_memory) {
-      throttle_counter_left_motor = 0;
-      throttle_left_motor_memory = throttle_left_motor;
-      if (throttle_left_motor_memory < 0) {
-        PORTD &= 0b10111111;
-        throttle_left_motor_memory *= -1;
-      }
-      else PORTD |= 0b01000000;
-    }
-    else if (throttle_counter_left_motor == 1) {
-      PORTD |= 0b00001000;
-    }
-    else if (throttle_counter_left_motor == 2) {
-      PORTD &= 0b11110111;
-    }
-
-    //right motor pulse calculations
-    throttle_counter_right_motor ++;
-    if (throttle_counter_right_motor > throttle_right_motor_memory) {
-      throttle_counter_right_motor = 0;
-      throttle_right_motor_memory = throttle_right_motor;
-      if (throttle_right_motor_memory < 0) {
-        PORTD |= 0b00100000;
-        throttle_right_motor_memory *= -1;
-      }
-      else PORTD &= 0b11011111;
-    }
-    else if (throttle_counter_right_motor == 1) {
-      PORTD |= 0b00000100;           //Set output 2 high to create a pulse for the stepper controller
-    }
-    else if (throttle_counter_right_motor == 2) {
-      PORTD &= 0b11111011;
-    }
+  // FORWARD  ramp pid_setpoint negative (lean forward)
+  if (motion_state == 'F') {
+    if (pid_setpoint > -2.5)             pid_setpoint -= pickup;
+    if (pid_output > max_target_speed * -1) pid_setpoint -= pickup;
   }
+
+  // BACKWARD  ramp pid_setpoint positive (lean back)
+  if (motion_state == 'B') {
+    if (pid_setpoint < 2.5)          pid_setpoint += pickup;
+    if (pid_output < max_target_speed) pid_setpoint += pickup;
+  }
+
+  // STOP  ramp setpoint back to zero
+  if (motion_state == 'S') {
+    if      (pid_setpoint >  0.5) pid_setpoint -= pickup;
+    else if (pid_setpoint < -0.5) pid_setpoint += pickup;
+    else                          pid_setpoint  = 0;
+  }
+
+  // -------------------------------------------------------
+  // [FIX 4] Self-balance trim  fabs() fix (was == 0, broken on floats)
+  // Slowly adjusts balance point to correct for physical lean offset
+  // -------------------------------------------------------
+  if (fabs(pid_setpoint) < 0.01) {
+    if (pid_output < 0) self_balance_pid_setpoint += 0.0015;
+    if (pid_output > 0) self_balance_pid_setpoint -= 0.0015;
+  }
+
+  // -------------------------------------------------------
+  // MOTOR OUTPUT MAPPING  nonlinear (asymptotic) step rate
+  // -------------------------------------------------------
+  if (pid_output_left > 0)
+    pid_output_left  = speed_m - (1.0 / (pid_output_left  + 9)) * 5500;
+  else if (pid_output_left < 0)
+    pid_output_left  = -speed_m - (1.0 / (pid_output_left - 9)) * 5500;
+
+  if (pid_output_right > 0)
+    pid_output_right = speed_m - (1.0 / (pid_output_right + 9)) * 5500;
+  else if (pid_output_right < 0)
+    pid_output_right = -speed_m - (1.0 / (pid_output_right - 9)) * 5500;
+
+  // Convert to step pulse intervals
+  if      (pid_output_left > 0)  left_motor = speed_m - pid_output_left;
+  else if (pid_output_left < 0)  left_motor = -speed_m - pid_output_left;
+  else                           left_motor = 0;
+
+  if      (pid_output_right > 0)  right_motor = speed_m - pid_output_right;
+  else if (pid_output_right < 0)  right_motor = -speed_m - pid_output_right;
+  else                            right_motor = 0;
+
+  throttle_left_motor  = left_motor;
+  throttle_right_motor = right_motor;
+
+  // Hold until next 4ms tick
+  while (loop_timer > micros());
+  loop_timer += 4000;
+}
+
+
+// -------------------------------------------------------
+// TIMER2 ISR  Stepper pulse generation (~31.25kHz)
+// CNC Shield V3 pin mapping:
+//   Left motor  = Y axis: STEP=D3 (PORTD bit3), DIR=D6 (PORTD bit6)
+//   Right motor = X axis: STEP=D2 (PORTD bit2), DIR=D5 (PORTD bit5)
+// -------------------------------------------------------
+ISR(TIMER2_COMPA_vect) {
+
+  // --- LEFT MOTOR (Y axis: STEP=D3, DIR=D6) ---
+  throttle_counter_left_motor++;
+  if (throttle_counter_left_motor > throttle_left_motor_memory) {
+    throttle_counter_left_motor = 0;
+    throttle_left_motor_memory  = throttle_left_motor;
+    if (throttle_left_motor_memory < 0) {
+      PORTD &= 0b10111111;          // D6 LOW = reverse direction
+      throttle_left_motor_memory *= -1;
+    } else {
+      PORTD |= 0b01000000;          // D6 HIGH = forward direction
+    }
+  } else if (throttle_counter_left_motor == 1) {
+    PORTD |= 0b00001000;            // D3 HIGH = step pulse start
+  } else if (throttle_counter_left_motor == 2) {
+    PORTD &= 0b11110111;            // D3 LOW  = step pulse end
+  }
+
+  // --- RIGHT MOTOR (X axis: STEP=D2, DIR=D5) ---
+  throttle_counter_right_motor++;
+  if (throttle_counter_right_motor > throttle_right_motor_memory) {
+    throttle_counter_right_motor = 0;
+    throttle_right_motor_memory  = throttle_right_motor;
+    if (throttle_right_motor_memory < 0) {
+      PORTD |= 0b00100000;          // D5 HIGH = reverse direction
+      throttle_right_motor_memory *= -1;
+    } else {
+      PORTD &= 0b11011111;          // D5 LOW  = forward direction
+    }
+  } else if (throttle_counter_right_motor == 1) {
+    PORTD |= 0b00000100;            // D2 HIGH = step pulse start
+  } else if (throttle_counter_right_motor == 2) {
+    PORTD &= 0b11111011;            // D2 LOW  = step pulse end
+  }
+}

@@ -4,14 +4,22 @@ import json
 with open("config.json") as f:
     CONFIG = json.load(f)
 
-class GestureStability:
-    def __init__(self):
-        # buffer now stores (cmd,speed) tuples so we can stabilise both
-        self.buffer = deque(maxlen=CONFIG["stability_frames"])
 
-    def update(self, cmd_speed):
-        # cmd_speed is a tuple like ("F", 3) or ("S", 0)
-        self.buffer.append(cmd_speed)
-        if self.buffer.count(cmd_speed) == len(self.buffer):
-            return cmd_speed
-        return None
+class GestureStability:
+    """
+    Requires N consecutive identical gestures before confirming.
+    Prevents flicker from noisy gesture detection.
+    """
+
+    def __init__(self):
+        self.buffer = deque(maxlen=CONFIG["stability_frames"])
+        self.confirmed = "S"  # last stable command
+
+    def update(self, cmd: str) -> str:
+        """
+        Update buffer. Returns confirmed cmd if stable, else last confirmed.
+        """
+        self.buffer.append(cmd)
+        if self.buffer.count(cmd) == len(self.buffer):
+            self.confirmed = cmd
+        return self.confirmed

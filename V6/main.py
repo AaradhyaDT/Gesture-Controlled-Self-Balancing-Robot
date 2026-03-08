@@ -1,33 +1,44 @@
 import cv2
 import json
-import time
 import warnings
+import os
 
 warnings.filterwarnings("ignore", category=UserWarning, module="google.protobuf")
 
 from camera_config import init_camera, WINDOW_NAME, enforce_aspect_ratio
 from serial_comm import SerialComm
 from hand_detector import HandDetector
-from gesture_logic import count_fingers, gesture_to_cmd
+from gesture_logic import count_fingers, gesture_to_cmd, speed_from_fingers
 from gesture_stability import GestureStability
+from ml_gesture import MLGesture
+from dashboard import draw_dashboard
 from logger_config import get_logger
 
 logger = get_logger()
 
 # ----------------------------
-# Load config
+# Load configuration
 # ----------------------------
-with open("config.json", "r") as f:
-    config = json.load(f)
+CONFIG_FILE = "config.json"
+config = {}
+
+if os.path.exists(CONFIG_FILE):
+    try:
+        with open(CONFIG_FILE, "r") as f:
+            config = json.load(f)
+    except Exception as e:
+        logger.warning(f"Failed to load {CONFIG_FILE}: {e}")
+else:
+    logger.warning(f"{CONFIG_FILE} not found. Using defaults.")
 
 # ----------------------------
-# Serial
+# Initialize Serial / Bluetooth
 # ----------------------------
 serial_comm = SerialComm(logger)
 serial_comm.connect(config)
 
 # ----------------------------
-# Camera
+# Initialize Camera
 # ----------------------------
 cap = init_camera()
 if not cap.isOpened():
@@ -35,18 +46,19 @@ if not cap.isOpened():
     exit(1)
 
 # ----------------------------
-# Init
+# Initialize Hand Detection & Logic
 # ----------------------------
 detector = HandDetector()
 stability = GestureStability()
+ml = MLGesture()
 
-prev_cmd = ""
-current_speed = config.get("speed", {}).get("default", 0)
+prev_packet = ""
+speed = 0
 
-logger.info("Gesture Control V6 Started (F/B/S only) with speed support")
+logger.info("System started")
 
 # ----------------------------
-# MAIN LOOP
+# Main Loop
 # ----------------------------
 while True:
     ret, frame = cap.read()
@@ -56,58 +68,78 @@ while True:
     imgRGB = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
     result = detector.detect(imgRGB)
 
-    # default is emergency stop (balance mode only)
-    cmd, speed_indicator = "S", 0
+    dashboard_data = {}
+    gesture_cmd = None
 
     if result.multi_hand_landmarks:
+        hand_data = {}
+
         for i, hand in enumerate(result.multi_hand_landmarks):
+            # MediaPipe handedness
             raw_label = result.multi_handedness[i].classification[0].label
 
-            fingers = count_fingers(hand.landmark, raw_label)
-            detected_cmd, detected_speed = gesture_to_cmd(fingers)
+            # Flip for user perspective
+            user_label = "Right" if raw_label == "Left" else "Left"
 
-            stable = stability.update((detected_cmd, detected_speed))
-            if stable:
-                cmd, speed_indicator = stable
+            # ----------------------------
+            # Finger-based logic (existing)
+            # ----------------------------
+            fingers = count_fingers(hand.landmark, raw_label)
+
+            # ----------------------------
+            # ML Gesture recognition (NEW, robust)
+            # ----------------------------
+            ml_gesture = ml.classify(hand.landmark)
+
+            # ----------------------------
+            # Role separation
+            # ----------------------------
+            if user_label == "Right":
+                cmd = gesture_to_cmd(fingers)
+                stable_cmd = stability.update(cmd)
+                if stable_cmd:
+                    gesture_cmd = stable_cmd
+            else:
+                speed = speed_from_fingers(fingers)
+
+            # ----------------------------
+            # Dashboard data
+            # ----------------------------
+            hand_data[user_label] = {
+                "Fingers": fingers,
+                "ML Gesture": ml_gesture,
+                "CMD": gesture_to_cmd(fingers) if user_label == "Right" else "-",
+                "Speed": speed if user_label == "Left" else "-"
+            }
 
             detector.draw(frame, hand)
 
-    # map the small speed indicator (0..5) into the configured range
-    if cmd in ("F", "B"):
-        min_s = config.get("speed", {}).get("min", 0)
-        max_s = config.get("speed", {}).get("max", 2500)
-        # linear scaling; speed_indicator==0 won't happen for F/B but safe
-        current_speed = int(min_s + (max_s - min_s) * (speed_indicator / 5.0))
+        dashboard_data = hand_data
 
-    # optional manual override via keyboard arrows; u=up, d=down
-    key = cv2.waitKey(1) & 0xFF
-    if key == ord("u"):
-        current_speed = min(current_speed + 100, config["speed"]["max"])
-    elif key == ord("d"):
-        current_speed = max(current_speed - 100, config["speed"]["min"])
+        # ----------------------------
+        # Send serial packet (only if changed)
+        # ----------------------------
+        if gesture_cmd:
+            speed_level = max(0, min(5, speed // 50))
+            packet = f"{gesture_cmd},{speed_level}"
 
-
-    # ----------------------------
-    # SEND COMMAND IF CHANGED (include speed)
-    # ----------------------------
-    if cmd != prev_cmd or cmd in ("F","B"):
-        # always send packets when we have motion commands so the
-        # speed value is kept up-to-date
-        serial_comm.send(cmd, current_speed if cmd in ("F","B") else 0)
-        logger.info(f"TX -> {cmd} speed={current_speed}")
-        prev_cmd = cmd
+            if packet != prev_packet:
+                serial_comm.send(packet + "\n")
+                logger.info(f"Command sent: {packet}")
+                prev_packet = packet
 
     # ----------------------------
     # UI
     # ----------------------------
-    cv2.imshow(WINDOW_NAME, frame)
+    draw_dashboard(frame, dashboard_data)
     enforce_aspect_ratio()
+    cv2.imshow(WINDOW_NAME, frame)
 
     if cv2.waitKey(1) & 0xFF == ord("q"):
         break
 
 # ----------------------------
-# CLEANUP
+# Cleanup
 # ----------------------------
 cap.release()
 serial_comm.close()

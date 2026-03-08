@@ -1,7 +1,7 @@
 {
   "serial": {
     "baud": 9600,
-    "port": "COM4"
+    "port": null
   },
 
   "bluetooth": {
@@ -18,13 +18,17 @@
   },
 
   "gesture_map": {
-    "0": "F",
-    "1": "B",
-    "2": "L",
-    "3": "R",
-    "4": "O",
-    "5": "X"
-  },
+    "FIST":        "S",
+    "OPEN_PALM":   "S",
+    "POINTING":    "F",
+    "PEACE":       "B",
+    "THUMB_UP":    "F",
+    "THUMBS_DOWN": "B",
+    "ROCK_SIGN":   "L",
+    "CALL_ME":     "R",
+    "OK":          "S",
+    "UNKNOWN":     "S"
+  }
 
 
   "stability_frames": 6,
