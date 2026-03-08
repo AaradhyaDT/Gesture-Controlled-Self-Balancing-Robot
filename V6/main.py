@@ -95,7 +95,14 @@ while True:
             # Role separation
             # ----------------------------
             if user_label == "Right":
-                cmd = gesture_to_cmd(fingers)
+                cmd = gesture_to_cmd(ml_gesture)
+                # if classifier failed to recognise open palm but five fingers seen,
+                # treat as backward for this test phase
+                if sum(fingers) == 5 and cmd == "S":
+                    cmd = "B"
+                # enforce only forward/backward during test
+                if cmd not in ("F", "B"):
+                    cmd = "S"
                 stable_cmd = stability.update(cmd)
                 if stable_cmd:
                     gesture_cmd = stable_cmd
@@ -108,7 +115,8 @@ while True:
             hand_data[user_label] = {
                 "Fingers": fingers,
                 "ML Gesture": ml_gesture,
-                "CMD": gesture_to_cmd(fingers) if user_label == "Right" else "-",
+                # show final filtered command, not raw mapping
+                "CMD": cmd if user_label == "Right" else "-",
                 "Speed": speed if user_label == "Left" else "-"
             }
 
@@ -127,6 +135,14 @@ while True:
                 serial_comm.send(packet + "\n")
                 logger.info(f"Command sent: {packet}")
                 prev_packet = packet
+    else:
+        # no hand visible -> enforce stop so robot balances
+        gesture_cmd = "S"
+        speed = 0
+        if prev_packet != "S,0":
+            serial_comm.send("S,0\n")
+            logger.info("Command sent: S,0 (no hand)")
+            prev_packet = "S,0"
 
     # ----------------------------
     # UI

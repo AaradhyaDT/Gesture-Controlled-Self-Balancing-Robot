@@ -18,14 +18,14 @@
   },
 
   "gesture_map": {
-    "FIST":        "S",
-    "OPEN_PALM":   "S",
-    "POINTING":    "F",
-    "PEACE":       "B",
-    "THUMB_UP":    "F",
-    "THUMBS_DOWN": "B",
-    "ROCK_SIGN":   "L",
-    "CALL_ME":     "R",
+    "FIST":        "F",
+    "OPEN_PALM":   "B",
+    "POINTING":    "S",
+    "PEACE":       "S",
+    "THUMB_UP":    "S",
+    "THUMBS_DOWN": "S",
+    "ROCK_SIGN":   "S",
+    "CALL_ME":     "S",
     "OK":          "S",
     "UNKNOWN":     "S"
   },

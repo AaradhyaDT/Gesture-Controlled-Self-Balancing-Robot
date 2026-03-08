@@ -936,6 +936,22 @@ ISR(TIMER2_COMPA_vect) {
 
 ---
 
+---
+
+## Testing and Usage Notes (V6)
+
+* **Gesture mapping during development:** by default `config.json` maps only `FIST→F` and `OPEN_PALM→B`; all other gestures translate to `S`. Modify the `gesture_map` entry when moving out of the test phase.
+* **No-hand safety:** if the camera sees no hands, the Python app sends an explicit `S,0` stop packet to keep the robot upright.
+* **Serial protocol:** only the characters `F`, `B` or `S` are transmitted (each followed by a newline). The two‑value speed level is currently used for logging but ignored by the Arduino; future firmware may make use of it.
+* **Dashboard hints:** the on‑screen overlay reports the raw ML gesture, counted fingers, the command being sent for the right hand, and left-hand speed level. A zero speed level results in `F,0`/`B,0` packets.
+
+To revert to full gesture control later:
+
+1. Re‑edit `V6/config.json` to restore mappings for other gestures.
+2. Remove the forward/backward filter in `main.py` (search for "enforce only forward/backward").
+3. Restart the Python application and verify the dashboard.
+
+
 ## WIRING REFERENCE (CNC Shield V3)
 
 ```
