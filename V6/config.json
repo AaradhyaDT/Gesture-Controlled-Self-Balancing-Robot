@@ -8,5 +8,10 @@
     "width": 1050,
     "height": 1680
   },
-  "stability_frames": 4
+  "stability_frames": 4,
+  "speed": {
+    "min": 0,
+    "max": 2500,
+    "default": 1500
+  }
 }

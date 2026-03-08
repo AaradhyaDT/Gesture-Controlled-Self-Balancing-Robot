@@ -16,11 +16,26 @@ def count_fingers(lm, hand_label):
 
 
 def gesture_to_cmd(fingers):
+    """Map a finger count to a simple command plus a relative speed indicator.
+
+    We only care about Forward, Backward, or Stop.
+    A secondary "speed" value (0..5) is returned so that callers can
+    scale it to the motor range. 5 is fastest, 0 is no motion.
+
+    The mapping chosen here is intentionally coarse so that the
+    primary gesture is easy to perform:
+      * 4–5 fingers -> forward (speed equal to finger count)
+      * 0–1 fingers -> backward (speed = 5 - total)
+      * otherwise -> stop/hold balance
+    """
     total = sum(fingers)
 
-    if total == 5:
-        return 'F'      # Forward
-    elif total == 0:
-        return 'B'      # Backward
+    if total >= 4:
+        # open hand indicates forward motion; more fingers => faster
+        return 'F', total
+    elif total <= 1:
+        # fist (0) or single finger (1) indicates backward
+        return 'B', 5 - total
     else:
-        return 'S'      # Balance only
+        # anything in the middle is treated as balance only
+        return 'S', 0
