@@ -30,9 +30,11 @@ class SerialComm:
             port = config.get("bluetooth_port") or \
                    config.get("bluetooth", {}).get("port")
             baud = config.get("bluetooth", {}).get("baud", 9600)
+            self.logger.info(f"bluetooth enabled, config port={port!r}")
         else:
             port = config.get("serial", {}).get("port")
             baud = config.get("serial", {}).get("baud", 9600)
+            self.logger.info(f"serial enabled, config port={port!r}")
 
         # Auto-detect if port is None
         if not port:

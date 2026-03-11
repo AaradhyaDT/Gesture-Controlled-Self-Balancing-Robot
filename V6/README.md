@@ -12,17 +12,24 @@ self‑balancing robot (version 6).
    pip install -r requirements.txt
    ```
 
-2. **Configure**: edit `config.json` as needed. For initial testing the file
-   is pre‑populated with a limited gesture map:
+2. **Configure**: edit `config.json` as needed. The default map handles
+   all basic motion gestures:
    ```json
    "gesture_map": {
-     "FIST": "F",
-     "OPEN_PALM": "B",
-     "POINTING": "S",
-     ...
+     "FIST":        "F",
+     "OPEN_PALM":   "B",
+     "POINTING":    "S",
+     "PEACE":       "B",
+     "THUMB_UP":    "F",
+     "THUMBS_DOWN": "B",
+     "ROCK_SIGN":   "L",
+     "CALL_ME":     "R",
+     "OK":          "S",
+     "UNKNOWN":     "S"
    }
    ```
-   Only forward/backward commands are emitted; everything else becomes stop.
+   Forward/backward/left/right gestures are now supported; unmapped
+   gestures default to stop.
 
 3. **Run the app** from workspace root or this folder:
    ```ps1
@@ -34,6 +41,8 @@ self‑balancing robot (version 6).
 4. **Test gestures**:
    * Fist = forward
    * Open palm = backward
+   * Rock sign = turn left
+   * Call‑me (thumb + little finger) = turn right
    * No hand = emergency stop (robot balances)
 
 5. **Expand gestures** by adjusting `gesture_map` and removing the filter block

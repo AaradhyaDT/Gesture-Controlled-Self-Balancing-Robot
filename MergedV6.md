@@ -3,7 +3,7 @@
 # Fixes applied:
 #   [PY] Packet simplified to single char commands (matches Arduino parser)
 #   [PY] Dead-man stop sends "S\n" not "S,0\n"
-#   [PY] gesture_map remapped to meaningful ML-based gestures (right hand)
+#   [PY] gesture_map remapped to meaningful ML-based gestures (right hand); defaults include left/right turns
 #   [PY] Speed from left hand finger count used as pickup multiplier (sent separately, future use)
 #   [PY] serial_comm auto-detects COM port, cleaned up bluetooth/serial config
 #   [PY] main.py indentation fixed (was broken in original)

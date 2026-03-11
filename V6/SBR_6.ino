@@ -38,7 +38,7 @@ SoftwareSerial BT(10, 11);  // Arduino RX=10, TX=11
 // MPU-6050
 // -------------------------------------------------------
 int gyro_address         = 0x68;
-int acc_calibration_value = -6204;  // Calibrate this for your specific MPU-6050
+int acc_calibration_value = -6280;  // Calibrate this for your specific MPU-6050
 
 // -------------------------------------------------------
 // PID Gains  V6 tuned values

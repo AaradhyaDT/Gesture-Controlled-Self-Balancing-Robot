@@ -19,15 +19,26 @@ logger = get_logger()
 # ----------------------------
 # Load configuration
 # ----------------------------
-CONFIG_FILE = "config.json"
+# prefer the config file located beside this module; the script is
+# ordinarily invoked from the repository root, which has its own
+# (different) config.json and was the source of the COM7 confusion.
+CONFIG_FILE = os.path.join(os.path.dirname(__file__), "config.json")
 config = {}
 
 if os.path.exists(CONFIG_FILE):
     try:
-        with open(CONFIG_FILE, "r") as f:
-            config = json.load(f)
+        # allow ``/* ... */`` and ``//`` comments; strip them before parsing
+        raw = open(CONFIG_FILE, "r").read()
+        # remove multi-line comments
+        import re
+        stripped = re.sub(r"/\*.*?\*/", "", raw, flags=re.DOTALL)
+        # remove single-line comments
+        stripped = re.sub(r"//.*", "", stripped)
+        config = json.loads(stripped)
+        logger.info(f"Loaded configuration from {CONFIG_FILE}")
     except Exception as e:
         logger.warning(f"Failed to load {CONFIG_FILE}: {e}")
+        config = {}
 else:
     logger.warning(f"{CONFIG_FILE} not found. Using defaults.")
 
@@ -96,14 +107,15 @@ while True:
             # Role separation
             # ----------------------------
             if user_label == "Right":
+                # right hand drives commands; mapping comes from gesture_map
                 cmd = gesture_to_cmd(ml_gesture)
-                # if classifier failed to recognise open palm but five fingers seen,
-                # treat as backward for this test phase
+                # fallback: if ML classifier misses but all five fingers are
+                # visible, consider it a backward gesture (preserves old
+                # behaviour for open-palm misclassification).
                 if sum(fingers) == 5 and cmd == "S":
                     cmd = "B"
-                # enforce only forward/backward during test
-                if cmd not in ("F", "B"):
-                    cmd = "S"
+                # no longer restrict to F/B – left/right turns and other
+                # gestures are now supported via the configuration map.
                 stable_cmd = stability.update(cmd)
                 if stable_cmd:
                     gesture_cmd = stable_cmd
