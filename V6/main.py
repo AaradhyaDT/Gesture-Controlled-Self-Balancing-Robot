@@ -34,7 +34,8 @@ else:
 # ----------------------------
 # Initialize Serial / Bluetooth
 # ----------------------------
-serial_comm = SerialComm(logger)
+use_bt = config.get("bluetooth", {}).get("enabled", False)
+serial_comm = SerialComm(logger, use_bluetooth=use_bt)
 serial_comm.connect(config)
 
 # ----------------------------
@@ -127,9 +128,12 @@ while True:
         # ----------------------------
         # Send serial packet (only if changed)
         # ----------------------------
+        # firmware v6 only looks at the first character, so send
+        # ``<cmd>\n``.  dropping the speed byte avoids the flush bug
+        # where the Arduino would end up reading the trailing newline
+        # instead of the command.
         if gesture_cmd:
-            speed_level = max(0, min(5, speed // 50))
-            packet = f"{gesture_cmd},{speed_level}"
+            packet = gesture_cmd  # single char, no speed
 
             if packet != prev_packet:
                 serial_comm.send(packet + "\n")
@@ -139,10 +143,10 @@ while True:
         # no hand visible -> enforce stop so robot balances
         gesture_cmd = "S"
         speed = 0
-        if prev_packet != "S,0":
-            serial_comm.send("S,0\n")
-            logger.info("Command sent: S,0 (no hand)")
-            prev_packet = "S,0"
+        if prev_packet != "S":
+            serial_comm.send("S\n")
+            logger.info("Command sent: S (no hand)")
+            prev_packet = "S"
 
     # ----------------------------
     # UI

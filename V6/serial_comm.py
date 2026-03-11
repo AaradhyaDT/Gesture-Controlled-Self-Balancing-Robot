@@ -14,17 +14,25 @@ class SerialComm:
         """
         Connect to the Arduino/ESP32 serial port.
         If config is None, tries to auto-detect.
+
+        when using Bluetooth the outgoing device ("COM4" in the
+        user's case) must be supplied.  previously the code only
+        looked for a top‑level ``bluetooth_port`` key which is not
+        present in the JSON file, so the wrong port was being opened
+        and the HC‑05 never saw any commands.
         """
         if config is None:
             config = {"serial": {"port": None, "baud": 9600},
-                      "bluetooth": {"baud": 9600}}
-        
+                      "bluetooth": {"port": None, "baud": 9600}}
+
         if self.use_bluetooth:
-            port = config.get("bluetooth_port", None)
-            baud = config["bluetooth"]["baud"]
+            # allow both a top‑level key (legacy) and a nested port value
+            port = config.get("bluetooth_port") or \
+                   config.get("bluetooth", {}).get("port")
+            baud = config.get("bluetooth", {}).get("baud", 9600)
         else:
-            port = config["serial"].get("port")
-            baud = config["serial"].get("baud", 9600)
+            port = config.get("serial", {}).get("port")
+            baud = config.get("serial", {}).get("baud", 9600)
 
         # Auto-detect if port is None
         if not port:
@@ -43,28 +51,29 @@ class SerialComm:
             self.logger.error(f"Failed to connect to {port}: {e}")
             self.ser = None
 
-    def send(self, packet: str, speed: int = 0):
+    def send(self, packet: str):
         """
-        Send a command along with an optional speed parameter.
-        Packet format is always <CMD><SPEED>\n where SPEED is a decimal
-        number between 0 and 255.  We wait briefly for an acknowledgement
-        ('A') from the microcontroller and warn if nothing arrives.
+        Send a raw packet to the connected device.
+
+        The Arduino V6 firmware expects a *single character* command
+        followed by a newline (``F,B,L,R,S``).  Previous versions used a
+        comma‑separated speed byte; that format will now cause the
+        EH‑05 handler to flush everything but the last character and end
+        up reading a newline, so nothing is acted upon.  The caller is
+        responsible for appending the trailing ``\n``.
         """
         if not self.ser or not self.ser.is_open:
             self.logger.debug("Serial not connected, skipping packet")
             return
 
-        # clamp speed to one byte
-        speed_byte = max(0, min(255, speed))
-        data = f"{packet}{speed_byte}\n"
         try:
-            self.ser.write(data.encode())
+            self.ser.write(packet.encode())
             self.ser.flush()
         except Exception as e:
             self.logger.warning(f"Failed to send packet: {e}")
             return
 
-        # wait for acknowledgement up to a short timeout
+        # acknowledgement behaviour unused by V6; keep stub for future
         start = time.time()
         while time.time() - start < 0.1:
             if self.ser.in_waiting:
@@ -74,7 +83,7 @@ class SerialComm:
                     break
                 if 'A' in response:
                     return
-        self.logger.warning("No ack received from device")
+        # don't warn here, the firmware doesn't currently send acks
 
     def close(self):
         if self.ser and self.ser.is_open:

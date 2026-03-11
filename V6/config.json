@@ -1,13 +1,14 @@
 {
   "serial": {
     "baud": 9600,
-    "port": null
+    "port": null          /* e.g. "COM4" for outgoing HC‑05 */
   },
 
   "bluetooth": {
     "enabled": true,
     "baud": 9600,
-    "name": "HC-05"
+    "name": "HC-05",
+    "port": "COM4"     /* add your outgoing Bluetooth COM port here */
   },
 
   "camera": {
