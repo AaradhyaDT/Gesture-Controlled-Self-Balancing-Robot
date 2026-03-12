@@ -1,8 +1,20 @@
 import cv2
 import json
+import os
 
-with open("config.json") as f:
-    CONFIG = json.load(f)
+# load configuration relative to this module's directory so the script
+# can be executed from the workspace root (the prior version failed if
+# cwd != V6)
+CONFIG_PATH = os.path.join(os.path.dirname(__file__), "config.json")
+# load config with support for C-style comments (/* ... */ and //)
+with open(CONFIG_PATH) as f:
+    raw = f.read()
+    # remove multi-line comments
+    import re
+    stripped = re.sub(r"/\*.*?\*/", "", raw, flags=re.DOTALL)
+    # remove single-line comments
+    stripped = re.sub(r"//.*", "", stripped)
+    CONFIG = json.loads(stripped)
 
 WINDOW_NAME = "Hand Debug"
 ASPECT_RATIO = 16 / 9
