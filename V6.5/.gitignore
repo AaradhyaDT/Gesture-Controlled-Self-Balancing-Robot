@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.pyo *.pyd *.pyc *.pdb
+*.egg-info/
+dist/ build/
+.venv/ venv/ ENV/ env/
+.vscode/ .idea/
+*.sublime-project *.sublime-workspace
+Thumbs.db .DS_Store desktop.ini
+*.log
+config.json
+.ipynb_checkpoints/
+*.tmp *.temp
