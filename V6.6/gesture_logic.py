@@ -15,16 +15,23 @@ with open(CONFIG_PATH) as f:
 
 def count_fingers(lm, hand_label):
     """Count extended fingers. Used for LEFT hand speed display only."""
-    tips = [4, 8, 12, 16, 20]
     fingers = []
 
+    # Thumb — same logic as ml_gesture.py for consistency
     if hand_label == "Right":
-        fingers.append(1 if lm[4].x < lm[3].x else 0)
+        thumb_x_ok = lm[4].x < lm[3].x
     else:
-        fingers.append(1 if lm[4].x > lm[3].x else 0)
+        thumb_x_ok = lm[4].x > lm[3].x
 
-    for tip in tips[1:]:
-        fingers.append(1 if lm[tip].y < lm[tip - 2].y else 0)
+    thumb_y_ok = lm[4].y < lm[2].y   # tip above MCP base
+
+    fingers.append(1 if (thumb_x_ok and thumb_y_ok) else 0)
+
+    # Other four fingers — vertical tip-vs-pip test
+    fingers.append(1 if lm[8].y  < lm[6].y  else 0)   # index
+    fingers.append(1 if lm[12].y < lm[10].y else 0)   # middle
+    fingers.append(1 if lm[16].y < lm[14].y else 0)   # ring
+    fingers.append(1 if lm[20].y < lm[18].y else 0)   # pinky
 
     return fingers
 

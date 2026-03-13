@@ -1,9 +1,13 @@
-# main.py 	6 V6.5
+# main.py — V6.6
 #
-# Key changes from V6.4:
-#   - fingers_to_cmd() replaces gesture_to_cmd() 	6 command from finger count
-#   - ml.classify() result shown on dashboard only, no control role
-#   - CMD_BYTES includes O=79 and X=88
+# Changes from V6.5:
+#   [V6.6-1] cmd = "-" set in Left-hand branch so cmd is always defined
+#             before hand_data dict is built — fixes NameError when only
+#             Left hand is visible.
+#   [V6.6-2] gesture_cmd assigned unconditionally from stability.update()
+#             because GestureStability.update() now always returns the last
+#             confirmed command (never None). Removes the silent-drop bug
+#             that prevented 0-finger fist from sending Forward.
 
 import cv2
 import json
@@ -70,7 +74,7 @@ ml        = MLGesture()
 prev_cmd = ""
 speed    = 0
 
-logger.info("System started 	6 V6.5 finger count protocol")
+logger.info("System started — V6.6 finger count protocol")
 
 while True:
     ret, frame = cap.read()
@@ -97,11 +101,10 @@ while True:
             ml_gesture = ml.classify(hand.landmark, raw_label)
 
             if user_label == "Right":
-                cmd        = fingers_to_cmd(fingers)
-                stable_cmd = stability.update(cmd)
-                if stable_cmd:
-                    gesture_cmd = stable_cmd
+                cmd         = fingers_to_cmd(fingers)
+                gesture_cmd = stability.update(cmd)
             else:
+                cmd   = "-"
                 speed = speed_from_fingers(count_fingers(hand.landmark, raw_label))
 
             hand_data[user_label] = {
