@@ -6,21 +6,23 @@ This security policy applies to the **Gesture-Controlled Self-Balancing Robot (S
 a gesture-controlled self-balancing robot using MediaPipe/OpenCV for hand detection and
 Arduino-based motor control firmware.
 
+
 ## Supported Versions
 
-The following versions are currently receiving security updates and bug fixes:
+The following versions are currently supported for security updates and bug fixes:
 
 | Version | Status        | Supported          |
 | ------- | ------------- | ------------------ |
-| V6      | Stabilizing / Ongoing updates | :white_check_mark: |
+| V7      | Current Stable| :white_check_mark: |
+| V6      | Maintained    | :white_check_mark: |
 | V5      | Beta          | :white_check_mark: |
-| V4.1    | Stable        | :white_check_mark: |
+| V4.1    | Legacy Stable | :white_check_mark: |
 | V4.0    | Superseded    | :x:                |
 | V3.1..3 | Legacy        | :x:                |
 | < V3.1  | Unsupported   | :x:                |
 
-> **Recommended version:** Use `V6/` for the latest features and fixes.
-> `V4.1` is the most stable release if you need a proven baseline.
+> **Recommended version:** Use `V7/` for the latest features, closed-loop testing, and security improvements.
+> `V6` and `V4.1` remain supported for critical fixes.
 
 ## Reporting a Vulnerability
 
@@ -43,17 +45,22 @@ If you discover a security vulnerability in this project, please follow the step
 
 ## Scope
 
+
 This project involves:
-- **Python application** (`V4–V6`): MediaPipe, OpenCV, serial communication
-- **Arduino firmware** (`SBR_6.ino` and variants): motor control, Bluetooth (HC-05), MPU-6050
+- **Python application** (`V4–V7`): MediaPipe, OpenCV, serial communication, automated and closed-loop testing (V7+)
+- **Arduino firmware** (`SBR_6.ino`, `SBR_7.ino` and variants): motor control, Bluetooth (HC-05), MPU-6050
 - **Configuration files** (`config.json`): serial port, gesture mappings, Bluetooth settings
+
 
 Security concerns most relevant to this project include:
 - Unauthorized Bluetooth command injection to the robot
 - Unsafe serial port handling
 - Dependency vulnerabilities in `requirements.txt` packages
+- Incomplete test coverage or bypassed logic in automated/closed-loop tests (V7+)
+
 
 ## Notes
 
 - The HC-05 Bluetooth module uses a default PIN (`1234`). It is strongly recommended to change this via AT commands before deploying in any shared or public environment.
 - Serial commands are single-character and unencrypted by design; do not use this system in security-critical environments without additional safeguards.
+- V7+ includes automated and closed-loop Python tests. Ensure that any changes to security-relevant logic are covered by tests in `V7/tests/` and that test mocks do not bypass real security checks.
