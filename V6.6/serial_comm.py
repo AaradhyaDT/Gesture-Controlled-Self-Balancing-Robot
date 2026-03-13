@@ -63,7 +63,7 @@ class SerialComm:
         if port:
             # [V6.6-3] BT SPP outgoing ports only exist while HC-05 is ON.
             # Poll until the port appears before attempting to open it.
-            MAX_RETRIES = 2
+            MAX_RETRIES = 3
             RETRY_DELAY = 1.0
             for attempt in range(MAX_RETRIES):
                 available = [p.device for p in serial.tools.list_ports.comports()]

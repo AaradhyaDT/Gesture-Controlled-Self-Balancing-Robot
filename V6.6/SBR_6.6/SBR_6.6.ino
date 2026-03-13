@@ -39,7 +39,7 @@ SoftwareSerial BT(10, 11);
 // MPU-6050
 // -------------------------------------------------------
 int gyro_address          = 0x68;
-int acc_calibration_value = -6280;  // Calibrated with accel_offsets.ino
+int acc_calibration_value = -6277;  // Calibrated with accel_offsets.ino
 
 // -------------------------------------------------------
 // PID Gains — V6 tuned values (unchanged)
@@ -48,7 +48,7 @@ float pid_p_gain       = 16.4832;
 float pid_i_gain       = 0.8;
 float pid_d_gain       = 45;
 
-float turning_speed    = 900;
+float turning_speed    = 1000;
 float max_target_speed = 1500;
 
 // -------------------------------------------------------
