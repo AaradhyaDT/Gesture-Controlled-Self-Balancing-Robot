@@ -98,6 +98,12 @@ camera access errors, serial port detection failures, and ML misclassifications.
 > version directory you are working with and include the contents of your
 > `config.json`.
 
+## Project Files & Media
+
+Additional project files including demo videos, dataset samples, circuit diagrams, and build documentation are available on Google Drive:
+
+📁 [**Google Drive – Project Files**](https://drive.google.com/drive/folders/1td3fyFp3xL9dN7N9Xha0JUdF03g4J187?usp=sharing)
+
 ## License & Contact
 
 *(Add license information here if applicable, or note that the project is
