@@ -8,22 +8,17 @@
   </marker>
 </defs>
 
-<!-- background -->
 <rect width="680" height="880" fill="#ffffff"/>
 
-<!-- ── TITLE ── -->
+<!-- TITLE -->
 <text x="340" y="26" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a1a">Gesture-Controlled Self-Balancing Robot — V7 Block Diagram</text>
 
-<!-- ── COLUMN DIVIDER ── -->
+<!-- COLUMN DIVIDER -->
 <line x1="340" y1="36" x2="340" y2="850" stroke="#aaa" stroke-width="0.5" stroke-dasharray="5 4"/>
 
-<!-- ── COLUMN HEADERS ── -->
-<text x="175" y="48" text-anchor="middle" font-size="11" font-weight="bold" fill="#444">PC  (Python V6.6)</text>
-<text x="505" y="48" text-anchor="middle" font-size="11" font-weight="bold" fill="#444">Arduino UNO  (Firmware V6.9)</text>
-
-<!-- ══════════════════════════════════
-     LEFT — Python pipeline
-══════════════════════════════════ -->
+<!-- COLUMN HEADERS -->
+<text x="175" y="48" text-anchor="middle" font-size="11" font-weight="bold" fill="#444">PC  (Python 3.10.11)</text>
+<text x="505" y="48" text-anchor="middle" font-size="11" font-weight="bold" fill="#444">Arduino UNO  (Firmware V7)</text>
 
 <!-- 1. Camera -->
 <rect x="40" y="58" width="270" height="50" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
@@ -41,12 +36,10 @@
 <rect x="40" y="194" width="270" height="42" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
 <text x="175" y="211" text-anchor="middle" font-size="13" font-weight="bold" fill="#2C2C2A">Handedness split</text>
 <text x="175" y="227" text-anchor="middle" font-size="10" fill="#5F5E5A">Right → CMD   |   Left → speed display</text>
-
-<!-- branches -->
 <line x1="100" y1="236" x2="100" y2="256" stroke="#555" stroke-width="1" marker-end="url(#arrow)"/>
 <line x1="250" y1="236" x2="250" y2="256" stroke="#555" stroke-width="1" marker-end="url(#arrow)"/>
 
-<!-- 4a. ml_gesture.py (right hand) -->
+<!-- 4a. ml_gesture.py -->
 <rect x="40" y="256" width="120" height="60" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
 <text x="100" y="274" text-anchor="middle" font-size="12" font-weight="bold" fill="#26215C">ml_gesture.py</text>
 <text x="100" y="290" text-anchor="middle" font-size="10" fill="#534AB7">Finger array [0–5]</text>
@@ -57,8 +50,6 @@
 <text x="250" y="274" text-anchor="middle" font-size="12" font-weight="bold" fill="#2C2C2A">gesture_logic.py</text>
 <text x="250" y="290" text-anchor="middle" font-size="10" fill="#5F5E5A">speed_from_fingers()</text>
 <text x="250" y="305" text-anchor="middle" font-size="10" fill="#5F5E5A">Display only</text>
-
-<!-- arrow ml_gesture → fingers_to_cmd -->
 <line x1="100" y1="316" x2="100" y2="336" stroke="#555" stroke-width="1" marker-end="url(#arrow)"/>
 
 <!-- 5. fingers_to_cmd -->
@@ -101,15 +92,9 @@
 <text x="250" y="669" text-anchor="middle" font-size="12" font-weight="bold" fill="#2C2C2A">logger_config.py</text>
 <text x="250" y="684" text-anchor="middle" font-size="10" fill="#5F5E5A">Rotating log file</text>
 
-<!-- ══════════════════════════════════
-     CENTRE BRIDGE — BT link
-══════════════════════════════════ -->
-<text x="340" y="508" text-anchor="middle" font-size="10" font-weight="bold" fill="#B07500">Bluetooth byte</text>
+<!-- CENTRE BRIDGE -->
+<text x="340" y="500" text-anchor="middle" font-size="7" font-weight="bold" fill="#B07500">Bluetooth byte</text>
 <line x1="314" y1="505" x2="366" y2="505" stroke="#B07500" stroke-width="1.2" marker-end="url(#arrow-bt)"/>
-
-<!-- ══════════════════════════════════
-     RIGHT — Arduino firmware
-══════════════════════════════════ -->
 
 <!-- 9. HC-05 -->
 <rect x="368" y="484" width="272" height="54" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.8"/>
@@ -121,9 +106,16 @@
 <!-- 10. Command decoder -->
 <rect x="368" y="558" width="272" height="54" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.8"/>
 <text x="504" y="577" text-anchor="middle" font-size="13" font-weight="bold" fill="#412402">Command decoder</text>
-<text x="504" y="593" text-anchor="middle" font-size="10" fill="#854F0B">70=F  66=B  76=L  82=R</text>
-<text x="504" y="607" text-anchor="middle" font-size="10" fill="#854F0B">79=O(CW)  88=X(CCW)  83=S(stop)</text>
-<line x1="504" y1="612" x2="504" y2="632" stroke="#555" stroke-width="1" marker-end="url(#arrow)"/>
+<text x="504" y="593" text-anchor="middle" font-size="10" fill="#854F0B">70=F,  66=B,  76=L,  82=R,</text>
+<text x="504" y="607" text-anchor="middle" font-size="10" fill="#854F0B">79=O(CW),  88=X(CCW),  83=S(stop)</text>
+
+<!-- Command decoder → PID: L-bend along right edge, clear of IMU boxes -->
+<line x1="504" y1="612" x2="504" y2="622" stroke="#555" stroke-width="1"/>
+<line x1="504" y1="622" x2="355" y2="622" stroke="#555" stroke-width="1"/>
+<line x1="355" y1="622" x2="355" y2="745" stroke="#555" stroke-width="1"/>
+<line x1="355" y1="745" x2="368" y2="745" stroke="#555" stroke-width="1" marker-end="url(#arrow)"/>
+<!-- label -->
+<text x="350" y="618" text-anchor="middle" font-size="8" fill="#854F0B">pid_setpoint</text>
 
 <!-- 11. MPU-6050 -->
 <rect x="368" y="632" width="128" height="54" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
@@ -132,18 +124,20 @@
 <text x="432" y="681" text-anchor="middle" font-size="10" fill="#993C1D">0x3F / 0x43</text>
 
 <!-- 12. Complementary filter -->
-<rect x="512" y="632" width="128" height="54" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
-<text x="576" y="651" text-anchor="middle" font-size="12" font-weight="bold" fill="#4A1B0C">Comp. filter</text>
-<text x="576" y="667" text-anchor="middle" font-size="10" fill="#993C1D">99.96% gyro</text>
-<text x="576" y="681" text-anchor="middle" font-size="10" fill="#993C1D">0.04% accel</text>
+<rect x="508" y="632" width="124" height="54" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<text x="570" y="651" text-anchor="middle" font-size="12" font-weight="bold" fill="#4A1B0C">Comp. filter</text>
+<text x="570" y="667" text-anchor="middle" font-size="10" fill="#993C1D">99.96% gyro</text>
+<text x="570" y="681" text-anchor="middle" font-size="10" fill="#993C1D">0.04% accel</text>
 
-<!-- MPU → filter -->
-<line x1="496" y1="659" x2="510" y2="659" stroke="#555" stroke-width="1" marker-end="url(#arrow)"/>
+<!-- MPU → Comp filter -->
+<line x1="496" y1="659" x2="508" y2="659" stroke="#555" stroke-width="1" marker-end="url(#arrow)"/>
 
-<!-- both → PID -->
+<!-- MPU → PID -->
 <line x1="432" y1="686" x2="432" y2="718" stroke="#555" stroke-width="1" marker-end="url(#arrow)"/>
-<line x1="576" y1="686" x2="576" y2="704" stroke="#555" stroke-width="0.7"/>
-<line x1="576" y1="704" x2="504" y2="704" stroke="#555" stroke-width="0.7"/>
+
+<!-- Comp filter → PID -->
+<line x1="570" y1="686" x2="570" y2="704" stroke="#555" stroke-width="1"/>
+<line x1="570" y1="704" x2="504" y2="704" stroke="#555" stroke-width="1"/>
 <line x1="504" y1="704" x2="504" y2="718" stroke="#555" stroke-width="1" marker-end="url(#arrow)"/>
 
 <!-- 13. PID -->
@@ -158,9 +152,7 @@
 <text x="504" y="811" text-anchor="middle" font-size="13" font-weight="bold" fill="#085041">NEMA-17 steppers × 2 (DRV8825)</text>
 <text x="504" y="827" text-anchor="middle" font-size="10" fill="#0F6E56">TIMER2 ISR — D2/D3 STEP, D5/D6 DIR</text>
 
-<!-- ══════════════════════════════════
-     LEGEND
-══════════════════════════════════ -->
+<!-- LEGEND -->
 <line x1="40" y1="850" x2="640" y2="850" stroke="#ccc" stroke-width="0.5"/>
 <rect x="44"  y="858" width="10" height="10" rx="2" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
 <text x="58"  y="867" font-size="10" fill="#444">I/O hardware</text>
