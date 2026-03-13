@@ -22,7 +22,8 @@ through multiple numbered versions; the current stable release is **V7**.
 > All 6.x firmware versions are EOL and archived under `EOL Versions/`.
 > The active firmware is `SBR_7.ino` (internally versioned V6.9).
 
-## Repository Layout
+
+## Repository Layout & Improvements (V7)
 
 ```
 Gesture-Controlled-Self-Balancing-Robot/
@@ -44,8 +45,17 @@ Gesture-Controlled-Self-Balancing-Robot/
 │   ├── serial_comm.py
 │   ├── accel_offsets/
 │   │   └── accel_offsets.ino  # Run once before flashing firmware
-│   └── SBR_7/
-│       └── SBR_7.ino          # Active Arduino firmware (V6.9 internally)
+│   ├── SBR_7/
+│   │   └── SBR_7.ino          # Active Arduino firmware (V6.9 internally)
+│   ├── SBR_Hardware_V7.md     # Hardware and wiring reference (NEW)
+│   ├── SBRMerged_V7.md        # Full merged code and documentation
+│   ├── README.md              # Quickstart and V7-specific guide (NEW)
+│   └── tests/                 # Automated and closed-loop Python tests (NEW)
+│       ├── test_gesture_logic.py
+│       ├── test_gesture_stability.py
+│       ├── test_main_closed_loop.py
+│       ├── mock_serial_comm.py
+│       └── run_all_tests.py   # Run all tests at once
 ├── EOL Versions/              # Archived — not maintained
 │   ├── V3.1..3/
 │   ├── V4/
@@ -89,7 +99,8 @@ The diagram above shows the full signal flow from webcam input through the
 Python gesture pipeline, over Bluetooth to the Arduino, through the
 complementary filter and PID controller, and out to the NEMA-17 stepper motors.
 
-## Getting Started (V7)
+
+## Getting Started & Testing (V7)
 
 1. Create and activate a Python virtual environment (Python 3.10+):
    ```powershell
@@ -108,21 +119,28 @@ complementary filter and PID controller, and out to the NEMA-17 stepper motors.
 
 4. Adjust `V7/config.json` — set your HC-05 COM port, gesture map, and camera index.
 
-5. Run the Python application:
-   ```powershell
-   python V7/main.py
-   ```
-   A camera window opens showing landmark detection, the dashboard overlay, and
-   filtered robot commands. The program retries the configured BT port for up to
-   3 attempts before falling back to auto-detect.
 
-## Development Notes
+5. Run the Python application:
+  ```powershell
+  python V7/main.py
+  ```
+  A camera window opens showing landmark detection, the dashboard overlay, and filtered robot commands. The program retries the configured BT port for up to 3 attempts before falling back to auto-detect.
+
+### Automated & Closed-Loop Testing (NEW)
+- All core logic is now covered by automated Python unit tests in `V7/tests/`.
+- Closed-loop simulation (gesture → command → serial) is tested using a mock serial interface.
+- To run all tests:
+  ```powershell
+  python V7/tests/run_all_tests.py
+  ```
+- For true hardware-in-the-loop, connect the robot and run `main.py` as above. For automated feedback parsing, add a log parser or feedback handler as needed.
+
+
+## Development & Testing Notes
 
 - Gesture classification is handled in `ml_gesture.py`. Retraining uses V5's
   `train_gesture_model.py` with new samples.
-- `gesture_stability.py` requires 6 consecutive identical frames before
-  confirming a command — adjust `stability_frames` in `config.json` for
-  lower latency at the cost of more jitter.
+- `gesture_stability.py` now strictly requires the buffer to be full (default 6 frames) and all values identical before confirming a new command. Adjust `stability_frames` in `config.json` for lower latency (faster response) or higher for more stability.
 - The dashboard overlay (`dashboard.py`) shows finger array, ML label, confirmed
   command, and left-hand speed level — invaluable for debugging.
 - Serial communication uses a single integer byte per command. The byte values
@@ -152,7 +170,9 @@ and left/right motor throttle — with gesture command regions colour-coded.
 Circuit-level simulation of the hardware connections. Open `SBR.pdsprj` in
 Proteus to verify wiring before physical assembly.
 
-## Troubleshooting
+
+## Troubleshooting & Test Coverage
+
 
 | Symptom | Likely cause | Fix |
 |---------|-------------|-----|
@@ -161,9 +181,11 @@ Proteus to verify wiring before physical assembly.
 | Camera not detected | Wrong index | Set `camera.index` in `config.json` |
 | Gestures jittery | `stability_frames` too low | Increase to 8–10 in `config.json` |
 | Robot leans at rest | Accelerometer not calibrated | Run `accel_offsets.ino`, update `acc_calibration_value` |
+| Python logic fails | Test failures in V7/tests/ | Run `python V7/tests/run_all_tests.py` and check output |
 
 > When reporting bugs, include your `config.json` and the version directory you
 > are working from.
+
 
 ## Project Files & Media
 

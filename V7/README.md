@@ -30,11 +30,16 @@ This folder contains all code, configuration, and documentation for the Gesture-
   ```
 - Show your hand to the camera. The robot will respond to finger gestures as mapped in config.json.
 
-### 5. Testing
-- Run unit tests:
+
+### 5. Testing & Closed-Loop Simulation
+- Run all Python unit and closed-loop tests:
   ```
-  python -m unittest discover tests
+  python tests/run_all_tests.py
   ```
+- The closed-loop test (test_main_closed_loop.py) simulates the full gesture-to-command-to-serial flow using a mock serial interface.
+
+#### Hardware-in-the-Loop
+- For true closed-loop, connect the robot and run main.py. The robot will respond to gestures and send feedback (e.g., via serial print/logs). For automated feedback parsing, add a log parser or feedback handler as needed.
 
 ## Folder Structure
 - `main.py` — Main entry point for gesture control

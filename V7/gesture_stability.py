@@ -32,8 +32,8 @@ class GestureStability:
         self.confirmed = "S"   # safe default on startup
 
     def update(self, cmd: str) -> str:
-        """Append cmd to the rolling buffer. Return confirmed command."""
+        """Append cmd to the rolling buffer. Confirm only if buffer is full and all elements match."""
         self.buffer.append(cmd)
-        if self.buffer.count(cmd) == len(self.buffer):
+        if len(self.buffer) == self.buffer.maxlen and self.buffer.count(cmd) == self.buffer.maxlen:
             self.confirmed = cmd
         return self.confirmed
