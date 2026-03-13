@@ -1,4 +1,12 @@
+
 # Gesture-Controlled Self-Balancing Robot — V7 Complete Code
+
+**Project improvements in V7:**
+- Automated and closed-loop Python tests (see tests/ and PROJECT_MANIFEST.md)
+- Mock serial interface for safe simulation of command flow
+- Hardware and wiring reference (SBR_Hardware_V7.md)
+- Manifest file for onboarding and migration (PROJECT_MANIFEST.md)
+- Updated README for V7 quickstart and test instructions
 
 ## Version History Summary
 
@@ -1267,7 +1275,8 @@ ISR(TIMER2_COMPA_vect) {
 
 ## Completion Status
 
-This merged document for V7 is complete and includes all source files. The Python code has been tested and runs successfully (exit code 0). The Arduino firmware V6.9 incorporates robustness improvements for production use.
+
+This merged document for V7 is complete and includes all source files. The Python code is now covered by automated and closed-loop tests (see tests/). The Arduino firmware V6.9 incorporates robustness improvements for production use. For onboarding, migration, or platform transfer, see PROJECT_MANIFEST.md and the V7 README.
 
 **Date:** March 13, 2026
 ```
