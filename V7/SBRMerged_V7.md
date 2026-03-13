@@ -45,7 +45,12 @@ void loop() {
 
   for (address = 1; address < 127; address++) {
     Wire.beginTransmission(address);
-    error = Wire.endTransmission();
+    # SBRMerged_V7.md
+
+    ---
+
+    ## V7/README.md
+
 
     if (error == 0) {
       Serial.print("I2C device found at address 0x");
@@ -53,55 +58,34 @@ void loop() {
       Serial.println(address, HEX);
       nDevices++;
 
-      if (address == 0x68 || address == 0x69) {
-        Serial.println("This could be a MPU-6050");
-        Wire.beginTransmission(address);
         Wire.write(0x75);
         Wire.endTransmission();
-        Serial.println("Send Who am I request...");
         Wire.requestFrom(address, 1);
         while (Wire.available() < 1);
         lowByte = Wire.read();
         if (lowByte == 0x68) {
-          Serial.print("Who Am I responce is ok: 0x");
           Serial.println(lowByte, HEX);
         } else {
           Serial.print("Wrong Who Am I responce: 0x");
           if (lowByte < 16) Serial.print("0");
           Serial.println(lowByte, HEX);
-        }
         if (lowByte == 0x68 && address == 0x68) {
           MPU_6050_found = 1;
-          Serial.println("Starting Gyro....");
           set_gyro_registers();
         }
       }
-    } else if (error == 4) {
       Serial.print("Unknown error at address 0x");
       if (address < 16) Serial.print("0");
-      Serial.println(address, HEX);
     }
   }
 
-  if (nDevices == 0) Serial.println("No I2C devices found\n");
   else               Serial.println("done\n");
 
-  if (MPU_6050_found) {
     Serial.print("Balance value: ");
     Wire.beginTransmission(0x68);
-    Wire.write(0x3F);
-    Wire.endTransmission();
-    Wire.requestFrom(0x68, 2);
-    Serial.println((Wire.read() << 8 | Wire.read()) * -1);
-    delay(20);
-    Serial.println("Printing raw gyro values");
-    for (address = 0; address < 20; address++) {
-      Wire.beginTransmission(0x68);
       Wire.write(0x43);
-      Wire.endTransmission();
       Wire.requestFrom(0x68, 6);
       while (Wire.available() < 6);
-      Serial.print("Gyro X = "); Serial.print(Wire.read() << 8 | Wire.read());
       Serial.print(" Gyro Y = "); Serial.print(Wire.read() << 8 | Wire.read());
       Serial.print(" Gyro Z = "); Serial.println(Wire.read() << 8 | Wire.read());
     }
@@ -142,11 +126,9 @@ build/
 venv/
 ENV/
 env/
-
 # ----------------------------
 # IDE / Editor
 # ----------------------------
-.vscode/
 .idea/
 *.sublime-project
 *.sublime-workspace
@@ -155,26 +137,17 @@ env/
 # OS / System files
 # ----------------------------
 Thumbs.db
-.DS_Store
-desktop.ini
 
-# ----------------------------
-# Logs
 # ----------------------------
 *.log
 
-# ----------------------------
 # Config & Secrets (optional)
 # ----------------------------
-config.json  # if you don't want to commit serial ports or personal settings
 
 # ----------------------------
-# Jupyter Notebooks checkpoints
 # ----------------------------
 .ipynb_checkpoints/
-```
 
-## camera_config.py
 ```python
 # camera_config.py — V6.5 (unchanged in V6.6)
 
@@ -188,17 +161,11 @@ with open(CONFIG_PATH) as f:
     raw = f.read()
     stripped = re.sub(r"/\*.*?\*/", "", raw, flags=re.DOTALL)
     stripped = re.sub(r"//.*", "", stripped)
-    CONFIG = json.loads(stripped)
-
-WINDOW_NAME  = "Hand Debug"
 ASPECT_RATIO = 16 / 9
-
 _last_size = None
 
 
 def init_camera():
-    cap = cv2.VideoCapture(CONFIG["camera"]["index"])
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH,  CONFIG["camera"]["width"])
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, CONFIG["camera"]["height"])
     cv2.namedWindow(WINDOW_NAME, cv2.WINDOW_NORMAL)
     cv2.resizeWindow(WINDOW_NAME, CONFIG["camera"]["width"], CONFIG["camera"]["height"])
@@ -208,53 +175,32 @@ def init_camera():
 def enforce_aspect_ratio():
     """Call once per frame to lock the window to 16:9."""
     global _last_size
-    try:
-        _, _, w, h = cv2.getWindowImageRect(WINDOW_NAME)
-    except:
-        return
     if _last_size == (w, h):
         return
-    _last_size = (w, h)
-    expected_h = int(w / ASPECT_RATIO)
-    expected_w = int(h * ASPECT_RATIO)
-    if abs(expected_h - h) > abs(expected_w - w):
         cv2.resizeWindow(WINDOW_NAME, w, expected_h)
-    else:
         cv2.resizeWindow(WINDOW_NAME, expected_w, h)
 ```
 
 ## config.json
-```json
 {
   "serial": {
-    "baud": 9600,
     "port": null
   },
-
   "bluetooth": {
-    "enabled": true,
     "baud": 9600,
     "name": "HC-05",
-    "port": "COM3"
-  },
-
-  "camera": {
     "index": 0,
-    "width": 640,
     "height": 360,
     "fps": 60
   },
-
   "gesture_map": {
     "0": "F",
     "1": "B",
-    "2": "L",
     "3": "R",
     "4": "O",
     "5": "X"
   },
 
-  "stability_frames": 6,
 
   "dashboard": {
     "font_scale": 0.35,
@@ -304,7 +250,6 @@ def draw_dashboard(frame, data: dict):
             continue
 
         parts = [hand] + [f"{k}: {v}" for k, v in filtered_values.items()]
-        text  = " | ".join(parts)
 
         cv2.putText(frame, text, (x, y), font, scale, thickness, cv2.LINE_AA)
         y += line_h
@@ -339,7 +284,6 @@ def count_fingers(lm, hand_label):
 
     thumb_y_ok = lm[4].y < lm[2].y   # tip above MCP base
 
-    fingers.append(1 if (thumb_x_ok and thumb_y_ok) else 0)
 
     # Other four fingers — vertical tip-vs-pip test
     fingers.append(1 if lm[8].y  < lm[6].y  else 0)   # index
@@ -364,7 +308,6 @@ def fingers_to_cmd(fingers: list) -> str:
         sum=5 -> "X"  Rotate Counter-Clockwise
     """
     count = sum(fingers)
-    return CONFIG["gesture_map"].get(str(count), "S")
 
 
 def speed_from_fingers(fingers: list) -> int:
@@ -408,7 +351,6 @@ class GestureStability:
         self.confirmed = "S"   # safe default on startup
 
     def update(self, cmd: str) -> str:
-        """Append cmd to the rolling buffer. Return confirmed command."""
         self.buffer.append(cmd)
         if self.buffer.count(cmd) == len(self.buffer):
             self.confirmed = cmd
@@ -471,7 +413,6 @@ def get_logger():
     logger.addHandler(fh)
 
     return logger
-```
 
 ## main.py
 ```python
@@ -564,7 +505,6 @@ while True:
     dashboard_data = {}
     gesture_cmd    = None
 
-    if result.multi_hand_landmarks:
         hand_data = {}
 
         for i, hand in enumerate(result.multi_hand_landmarks):
@@ -698,7 +638,6 @@ class MLGesture:
     def classify(self, lm, raw_label: str = "Right") -> str:
         """
         Returns a human-readable gesture label for dashboard display only.
-        This return value has NO effect on the command sent to the robot.
         """
         fingers = self.get_fingers(lm, raw_label)
 
@@ -742,7 +681,6 @@ sounddevice==0.5.3
 ```
 
 ## serial_comm.py
-```python
 # serial_comm.py — V6.6
 #
 # Changes from V6.5:

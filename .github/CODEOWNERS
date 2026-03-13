@@ -1,0 +1,6 @@
+# CODEOWNERS
+# This file designates code owners for specific parts of the repository.
+# At least one code owner must review PRs that modify the specified files.
+
+*       @your-github-username
+V7/     @your-github-username
