@@ -104,10 +104,9 @@ Additional project files including demo videos, dataset samples, circuit diagram
 
 📁 [**Google Drive – Project Files**](https://drive.google.com/drive/folders/1td3fyFp3xL9dN7N9Xha0JUdF03g4J187?usp=sharing)
 
-## License & Contact
-
-*(Add license information here if applicable, or note that the project is
-private/internal.)*
+## 📄 License & Contact
 
 For questions or collaboration, reach out to the project maintainer or open an
 issue in the repository.
+
+MIT License — see [LICENSE](LICENSE) for details.
