@@ -133,11 +133,35 @@ specific reason to explore earlier code or training utilities.
   camera index, serial port, and Bluetooth settings.
 * V7 firmware (`SBR_7/SBR_7.ino`) adds dual-source input (Bluetooth/USB), higher turning/spin speeds, improved PID tuning, and an accelerometer calibration tool (`accel_offsets.ino`).
 
-## Proteus Simulation
+## System Architecture
 
-The `Proteus Simulation/` folder contains a `.pdsprj` project for simulating
-hardware connections and verifying circuit behaviour. Backups are included in
-the same directory.
+![System Block Diagram](block_diagram_V7.svg)
+
+The diagram above shows the full signal flow from webcam input through the Python gesture pipeline, over Bluetooth to the Arduino, through the complementary filter and PID controller, and out to the NEMA-17 stepper motors.
+
+## Simulation
+
+### MATLAB Simulation (`Simulation/Matlab Simulation/SBR.m`)
+
+A physics-based simulation of the self-balancing dynamics. Models the full closed-loop system including:
+
+- **Plant**: nonlinear inverted-pendulum dynamics with real mass distribution (body, fan, battery, controller)
+- **Sensor model**: accelerometer and gyro noise with a complementary filter (α = 0.98)
+- **Actuator model**: motor resistance, back-EMF, torque constant, gear ratio, deadzone, and friction
+- **Controller**: PID + feedforward on tilt angle, integral windup clamped to ±3
+- **Disturbance**: 0.4 Nm sinusoidal external force
+- **Safety**: simulation halts and flags a fall if tilt exceeds ±30°
+
+Run in MATLAB or Octave:
+```matlab
+run('Simulation/Matlab Simulation/SBR.m')
+```
+
+Outputs: tilt response, motor voltage command, and motor torque plots, plus console metrics (overshoot, settling time, energy usage).
+
+### Proteus Simulation (`Simulation/Proteus Simulation/`)
+
+The `.pdsprj` project simulates hardware connections and verifies circuit behaviour. Backups are included in the same directory.
 
 ## Troubleshooting
 
