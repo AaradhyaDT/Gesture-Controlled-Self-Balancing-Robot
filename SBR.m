@@ -2,7 +2,7 @@ clc; clear; close all;
 
 %% ================================================================
 %  Gesture-Controlled Self-Balancing Robot — MATLAB Simulation
-%  Faithful model of SBR_7.ino (firmware V6.9)
+%  Faithful model of SBR_7.ino (V7)
 %
 %  Every constant, gain, and algorithm below is taken directly from
 %  the firmware. Comments cite the relevant firmware line/section.
@@ -40,7 +40,7 @@ pickup           = 0.009;
 step_to_rads = (2 * pi * r_wheel) / speed_m;
 
 
-%% ?? V6.9 DIFFERENTIAL RAMP (lines 92–98) ????????????????????????
+%% ?? V7 DIFFERENTIAL RAMP (lines 92–98) ????????????????????????
 turning_speed  = 400;
 spin_speed     = 600;
 diff_ramp_step = 15;
@@ -170,7 +170,7 @@ for k = 1:N-1
             target_diff = 0;
     end
 
-    % V6.9-1: Differential ramp (lines 336–345)
+    % V7 differential ramp (lines 336–345)
     if current_diff < target_diff
         current_diff = current_diff + diff_ramp_step;
         if current_diff > target_diff, current_diff = target_diff; end
@@ -179,7 +179,7 @@ for k = 1:N-1
         if current_diff < target_diff, current_diff = target_diff; end
     end
 
-    % V6.9-2: Integrator bleed (lines 352–354)
+    % V7 integrator bleed (lines 352–354)
     if target_diff == 0 && abs(current_diff) > 0
         pid_i_mem = pid_i_mem * i_bleed_factor;
     end
@@ -223,7 +223,7 @@ end
 valid     = ~isnan(theta);
 theta_deg = rad2deg(theta);
 
-fprintf('\n===== PERFORMANCE (V6.9 faithful model) =====\n');
+fprintf('\n===== PERFORMANCE (V7 simulation) =====\n');
 fprintf('Peak tilt     : %.2f deg\n',  max(abs(theta_deg(valid))));
 fprintf('Energy (PID2) : %.1f  (arb)\n', sum(pid_out_hist(valid).^2) * dt);
 settle_idx = find(abs(theta_deg) < 1.0, 1);
@@ -236,7 +236,7 @@ fprintf('Status        : %s\n', ternary(fallen, 'FELL', 'STABLE'));
 
 
 %% ?? PLOTS ????????????????????????????????????????????????????????
-figure('Color','w','Name','SBR V6.9 — Faithful Simulation');
+figure('Color','w','Name','SBR V7 — Simulation');
 
 cmd_colors = containers.Map( ...
     {70,66,76,82,79,88,83}, ...
@@ -265,9 +265,9 @@ legend('Location','northeast','FontSize',8); grid on; xlim([0 T]);
 % Subplot 3 — PID output + differential
 subplot(4,1,3);
 plot(t, pid_out_hist, 'k',   'LineWidth', 1.2, 'DisplayName', 'PID output'); hold on;
-plot(t, diff_hist,    'm--', 'LineWidth', 1.2, 'DisplayName', 'Differential (V6.9)');
+plot(t, diff_hist,    'm--', 'LineWidth', 1.2, 'DisplayName', 'Differential ramp (V7)');
 yline(0, 'k:', 'LineWidth', 0.5);
-ylabel('Throttle units'); title('PID output & differential ramp (V6.9)');
+ylabel('Throttle units'); title('PID output & differential ramp (V7)');
 legend('Location','northeast','FontSize',8); grid on; xlim([0 T]);
 
 % Subplot 4 — Motor throttle
@@ -280,9 +280,9 @@ title('Motor throttle after nonlinear mapping (TIMER2 ISR)');
 legend('Location','northeast','FontSize',8); grid on; xlim([0 T]);
 
 if fallen
-    sgtitle('SBR V6.9 — Robot Fell', 'Color','r','FontWeight','bold');
+    sgtitle('SBR V7 — Robot Fell', 'Color','r','FontWeight','bold');
 else
-    sgtitle('SBR V6.9 — Stable (faithful firmware model)','FontWeight','bold');
+    sgtitle('SBR V7 — Stable','FontWeight','bold');
 end
 
 
