@@ -8,7 +8,7 @@
 | V6.4    | Integer byte BT protocol matching robot.ino gamepad |
 | V6.5    | Finger-count command mapping; ML label display only; O/X spin commands |
 | V6.6    | BT port retry loop prevents fallthrough to wrong COM port; `cmd` variable scoped correctly for single-hand case; `GestureStability.update()` always returns confirmed command so 0-finger fist is never silently dropped |
-| V7      | Arduino firmware V6.7 with dual-source input (BT primary, USB fallback), safe initialization, increased turning speed to 1000, spin speed to 1500, PID tuning corrections, and accelerometer calibration tool |
+| V7      | Arduino firmware V6.9 with dual-source input (BT primary, USB fallback), safe initialization, increased turning speed to 1000, spin speed to 1500, PID tuning corrections, and accelerometer calibration tool |
 
 ## accel_offsets.ino
 ```ino
@@ -16,7 +16,7 @@
  * accel_offsets.ino
  * Run this ONCE before uploading the main firmware.
  * Open Serial Monitor at 9600 baud and note the "Balance value:" output.
- * Enter that value as acc_calibration_value in SBR_6.5.ino.
+ * Enter that value as acc_calibration_value in SBR_6.9.ino.
  * Current calibrated value: -6280
  */
 #include <Wire.h>
@@ -876,11 +876,11 @@ class SerialComm:
             self.logger.info("Serial connection closed")
 ```
 
-## SBR_6.7.ino
+## SBR_6.9.ino
 ```ino
 /*
  * Gesture-Controlled Self-Balancing Robot
- * Arduino Code — V6.7
+ * Arduino Code — V6.9
  *
  * Hardware:
  *   Arduino UNO + CNC Shield V3
@@ -891,7 +891,7 @@ class SerialComm:
  * Version History:
  *   V6.5  — Two new on-spot rotation commands (79=CW, 88=CCW); spin_speed constant; 7-byte flush.
  *   V6.6  — Updated acc_calibration_value to -6277; turning_speed raised to 1000.
- *   V6.7  — [NEW] Merged command-reception robustness from robot.ino:
+ *   V6.9  — [NEW] Merged command-reception robustness from robot.ino:
  *              · Dual-source input: BT (SoftwareSerial) primary, USB Serial fallback.
  *              · received_byte initialised to 83 (Stop) at declaration (safe power-up default).
  *              · Buffer flush retains all 7 valid command bytes (70,66,76,82,83,79,88).
@@ -1022,7 +1022,7 @@ void setup() {
   gyro_yaw_calibration_value   /= 500;
 
   loop_timer = micros() + 4000;
-  Serial.println("SBR V6.7 Ready — Finger Count Protocol (BT primary, USB fallback)");
+  Serial.println("SBR V6.9 Ready — Finger Count Protocol (BT primary, USB fallback)");
 }
 
 
@@ -1267,7 +1267,7 @@ ISR(TIMER2_COMPA_vect) {
 
 ## Completion Status
 
-This merged document for V7 is complete and includes all source files. The Python code has been tested and runs successfully (exit code 0). The Arduino firmware V6.7 incorporates robustness improvements for production use.
+This merged document for V7 is complete and includes all source files. The Python code has been tested and runs successfully (exit code 0). The Arduino firmware V6.9 incorporates robustness improvements for production use.
 
 **Date:** March 13, 2026
 ```
