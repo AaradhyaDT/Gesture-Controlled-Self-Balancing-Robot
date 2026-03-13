@@ -1,4 +1,8 @@
+
 import unittest
+import sys
+import os
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from gesture_logic import fingers_to_cmd, speed_from_fingers
 
 class TestGestureLogic(unittest.TestCase):
