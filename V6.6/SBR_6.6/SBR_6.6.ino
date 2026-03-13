@@ -48,8 +48,8 @@ float pid_p_gain       = 16.4832;
 float pid_i_gain       = 0.8;
 float pid_d_gain       = 45;
 
-float turning_speed    = 1000;
-float max_target_speed = 1500;
+float turning_speed    = 950;
+float max_target_speed = 1600;
 
 // -------------------------------------------------------
 // [V6.5-3] Spin speed — 1.5x turning_speed for distinct on-spot rotation
