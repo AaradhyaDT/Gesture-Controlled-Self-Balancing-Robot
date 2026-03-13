@@ -30,13 +30,13 @@ logger = get_logger()
 
 # Command byte map
 CMD_BYTES = {
-    "F": 70,   # Forward     	6 0 fingers
-    "B": 66,   # Backward    	6 1 finger
-    "L": 76,   # Turn Left   	6 2 fingers
-    "R": 82,   # Turn Right  	6 3 fingers
-    "O": 79,   # Rotate CW   	6 4 fingers
-    "X": 88,   # Rotate CCW  	6 5 fingers
-    "S": 83,   # E-Stop      	6 no hand
+    "F": 70,   # Forward    — 0 fingers
+    "B": 66,   # Backward   — 1 finger
+    "L": 76,   # Turn Left  — 2 fingers
+    "R": 82,   # Turn Right — 3 fingers
+    "O": 79,   # Rotate CW  — 4 fingers
+    "X": 88,   # Rotate CCW — 5 fingers
+    "S": 83,   # E-Stop     — no hand
 }
 
 # Load config
@@ -53,7 +53,7 @@ if os.path.exists(CONFIG_FILE):
     except Exception as e:
         logger.warning(f"Config load failed: {e}")
 else:
-    logger.warning(f"{CONFIG_FILE} not found 	6 using defaults")
+    logger.warning(f"{CONFIG_FILE} not found — using defaults")
 
 # Serial / Bluetooth
 use_bt      = config.get("bluetooth", {}).get("enabled", False)
@@ -94,7 +94,7 @@ while True:
             raw_label  = result.multi_handedness[i].classification[0].label
             user_label = "Right" if raw_label == "Left" else "Left"
 
-            # Finger array 	6 sole source of truth for commands
+            # Finger array — sole source of truth for commands
             fingers    = ml.get_fingers(hand.landmark, raw_label)
 
             # ML label — dashboard display only
@@ -125,12 +125,12 @@ while True:
             prev_cmd = gesture_cmd
 
     else:
-        # No hand detected 	6 emergency stop
+        # No hand detected — emergency stop
         gesture_cmd = "S"
         speed       = 0
         if prev_cmd != "S":
             serial_comm.send_byte(CMD_BYTES["S"])
-            logger.info("CMD: S=83 (no hand 	6 emergency stop)")
+            logger.info("CMD: S=83 (no hand — emergency stop)")
             prev_cmd = "S"
 
     draw_dashboard(frame, dashboard_data)

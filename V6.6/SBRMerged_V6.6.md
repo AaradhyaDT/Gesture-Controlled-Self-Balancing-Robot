@@ -46,8 +46,14 @@ Camera -> HandDetector -> MLGesture.get_fingers() -> fingers_to_cmd()
 | `main.py` | Python | Yes — `cmd` always defined; `gesture_cmd` uses confirmed fallback |
 | `serial_comm.py` | Python | Yes — retry loop before fallthrough on configured BT port |
 | `gesture_stability.py` | Python | Yes — `update()` always returns `confirmed`; no silent drop |
-| `gesture_logic.py` | Python | No |
-| `ml_gesture.py` | Python | No |
+| `gesture_logic.py` | Python | Yes — thumb detection updated for consistency |
+| `ml_gesture.py` | Python | Yes — thumb detection improved with x+y axis checks |
+| `camera_config.py` | Python | No |
+| `dashboard.py` | Python | No |
+| `hand_detector.py` | Python | No |
+| `logger_config.py` | Python | No |
+| `requirements.txt` | text | No |
+| `.gitignore` | text | No |
 | `camera_config.py` | Python | No |
 | `dashboard.py` | Python | No |
 | `hand_detector.py` | Python | No |
@@ -93,6 +99,16 @@ buffer filled, it was never sent at all.
    returns the last confirmed command (default `"S"`), never `None`.
 2. `main.py` uses `gesture_cmd = stable_cmd` unconditionally — no `if`
    guard needed because `update()` never returns `None`.
+
+### Fix 4 — `ml_gesture.py` / `gesture_logic.py`: Inconsistent thumb detection
+
+**Root cause:** Thumb detection in `ml_gesture.get_fingers()` (used for commands)
+used improved x+y axis logic, but `gesture_logic.count_fingers()` (used for
+Left hand speed display) used old x-axis only logic. This caused speed
+display to show incorrect finger counts compared to actual commands sent.
+
+**Fix:** Updated `count_fingers()` to use the same thumb detection logic as
+`ml_gesture.get_fingers()`, ensuring consistency between command and display.
 
 ---
 
@@ -684,17 +700,15 @@ while True:
             user_label = "Right" if raw_label == "Left" else "Left"
 
             # Finger array — sole source of truth for commands
-            fingers    = ml.get_fingers(hand.landmark)
+            fingers    = ml.get_fingers(hand.landmark, raw_label)
 
             # ML label — dashboard display only
-            ml_gesture = ml.classify(hand.landmark)
+            ml_gesture = ml.classify(hand.landmark, raw_label)
 
             if user_label == "Right":
                 cmd         = fingers_to_cmd(fingers)
-                # [V6.6-2] update() always returns the confirmed command
                 gesture_cmd = stability.update(cmd)
             else:
-                # [V6.6-1] cmd always defined before hand_data is built
                 cmd   = "-"
                 speed = speed_from_fingers(count_fingers(hand.landmark, raw_label))
 
@@ -939,12 +953,13 @@ class GestureStability:
 
 ## gesture_logic.py
 ```python
-# gesture_logic.py — V6.5 (unchanged in V6.6)
+# gesture_logic.py — V6.6
 #
 # fingers_to_cmd() replaces gesture_to_cmd() from V6.4.
 # Command is now derived purely from the sum of the finger array,
 # mapped via config.json gesture_map keys "0" through "5".
-# count_fingers() and speed_from_fingers() are unchanged.
+# count_fingers() updated for consistency with ml_gesture.py thumb detection.
+# speed_from_fingers() unchanged.
 
 import json
 import os
@@ -956,16 +971,23 @@ with open(CONFIG_PATH) as f:
 
 def count_fingers(lm, hand_label):
     """Count extended fingers. Used for LEFT hand speed display only."""
-    tips = [4, 8, 12, 16, 20]
     fingers = []
 
+    # Thumb — same logic as ml_gesture.py for consistency
     if hand_label == "Right":
-        fingers.append(1 if lm[4].x < lm[3].x else 0)
+        thumb_x_ok = lm[4].x < lm[3].x
     else:
-        fingers.append(1 if lm[4].x > lm[3].x else 0)
+        thumb_x_ok = lm[4].x > lm[3].x
 
-    for tip in tips[1:]:
-        fingers.append(1 if lm[tip].y < lm[tip - 2].y else 0)
+    thumb_y_ok = lm[4].y < lm[2].y   # tip above MCP base
+
+    fingers.append(1 if (thumb_x_ok and thumb_y_ok) else 0)
+
+    # Other four fingers — vertical tip-vs-pip test
+    fingers.append(1 if lm[8].y  < lm[6].y  else 0)   # index
+    fingers.append(1 if lm[12].y < lm[10].y else 0)   # middle
+    fingers.append(1 if lm[16].y < lm[14].y else 0)   # ring
+    fingers.append(1 if lm[20].y < lm[18].y else 0)   # pinky
 
     return fingers
 
@@ -996,10 +1018,25 @@ def speed_from_fingers(fingers: list) -> int:
 
 ## ml_gesture.py
 ```python
-# ml_gesture.py — V6.5 (unchanged in V6.6)
+# ml_gesture.py — V6.6
 #
 # get_fingers() is a public method called directly by main.py.
 # classify() is called separately for dashboard display only.
+#
+# Changes from V6.5:
+#   [V6.6-5] Thumb detection rewritten. The old distance-based check
+#             (dist(wrist, tip) > dist(wrist, mcp)) incorrectly reports
+#             the thumb as extended on a closed fist because the tip is
+#             still far from the wrist when the thumb is tucked sideways.
+#
+#             New approach — two conditions must BOTH be true for extended:
+#               - x-axis: tip vs IP joint (lm3), direction depends on hand side
+#               - y-axis: tip above MCP (lm2) — catches downward tuck
+#
+#             get_fingers() now accepts raw_label ("Left" or "Right" as
+#             reported by MediaPipe, before the selfie-view swap in main.py).
+#             The x-axis direction is keyed off raw_label, which is
+#             geometrically correct regardless of mirroring.
 
 
 class MLGesture:
@@ -1009,21 +1046,38 @@ class MLGesture:
     def _dist(a, b):
         return (a.x - b.x) ** 2 + (a.y - b.y) ** 2
 
-    def get_fingers(self, lm) -> list:
+    def get_fingers(self, lm, raw_label: str = "Right") -> list:
         """
         Returns [thumb, index, middle, ring, pinky] — 1=extended, 0=folded.
+
+        raw_label: MediaPipe's original handedness label ("Left" or "Right"),
+                   BEFORE the selfie-view swap applied in main.py.
+                   This is geometrically correct for the x-axis thumb check.
 
         Called by main.py for finger-count command mapping.
         Only the SUM of the returned list matters for control.
         """
         fingers = []
-        wrist   = lm[0]
 
-        # Thumb — distance-based, works for both hands
-        thumb_extended = self._dist(wrist, lm[4]) > self._dist(wrist, lm[2])
-        fingers.append(1 if thumb_extended else 0)
+        # ---- THUMB ----
+        # Landmarks:
+        #   lm[4] = thumb tip
+        #   lm[3] = thumb IP joint  (one joint below tip)
+        #   lm[2] = thumb MCP       (base of thumb)
+        #
+        # MediaPipe "Right" hand — thumb is on the left side of the image
+        # (in a mirrored feed this is the user's actual right hand):
+        #   extended → tip.x < IP.x
+        if raw_label == "Right":
+            thumb_x_ok = lm[4].x < lm[3].x
+        else:
+            thumb_x_ok = lm[4].x > lm[3].x
 
-        # Other four fingers — vertical tip-vs-pip test
+        thumb_y_ok = lm[4].y < lm[2].y   # tip above MCP base
+
+        fingers.append(1 if (thumb_x_ok and thumb_y_ok) else 0)
+
+        # ---- OTHER FOUR FINGERS — vertical tip-vs-PIP test ----
         fingers.append(1 if lm[8].y  < lm[6].y  else 0)   # index
         fingers.append(1 if lm[12].y < lm[10].y else 0)   # middle
         fingers.append(1 if lm[16].y < lm[14].y else 0)   # ring
@@ -1031,12 +1085,12 @@ class MLGesture:
 
         return fingers
 
-    def classify(self, lm) -> str:
+    def classify(self, lm, raw_label: str = "Right") -> str:
         """
         Returns a human-readable gesture label for dashboard display only.
         This return value has NO effect on the command sent to the robot.
         """
-        fingers = self.get_fingers(lm)
+        fingers = self.get_fingers(lm, raw_label)
 
         if fingers == [1, 1, 1, 1, 1]: return "OPEN_PALM"
         if fingers == [0, 0, 0, 0, 0]: return "FIST"
@@ -1241,17 +1295,14 @@ sounddevice==0.5.3
 
 ## .gitignore
 ```
+# ----------------------------
+# Python
+# ----------------------------
 __pycache__/
 *.py[cod]
-*.pyo *.pyd *.pyc *.pdb
+*.pyo
+*.pyd
+*.pyc
+*.pdb
 *.egg-info/
-dist/ build/
-.venv/ venv/ ENV/ env/
-.vscode/ .idea/
-*.sublime-project *.sublime-workspace
-Thumbs.db .DS_Store desktop.ini
-*.log
-config.json
-.ipynb_checkpoints/
-*.tmp *.temp
 ```
