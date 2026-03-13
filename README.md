@@ -10,25 +10,72 @@ Arduino sketch.
 ## Repository Layout
 
 ```
-SBR/                  ← workspace root
-├── README.md          ← you are here
-├── SBR_7/             ← current Arduino firmware (version 7) (see SBR_7/SBR_7.ino)
-├── ...other sketches  ← older / variant `.ino` files at root
-├── V3.1..3/           ← legacy Python applications
-├── V4/                ← Python code for version 4
-├── V5/                ← Python code for version 5
-├── V6/                ← Python code for version 6
-├── V7/                ← Python code for version 7 (latest)
-├── Testing/           ← experimental branches and utilities
-├── Testing_2/         ← additional experiments
-└── Proteus Simulation/← Proteus project files for circuit simulation
+Gesture-Controlled-Self-Balancing-Robot/
+├── README.md
+├── LICENSE
+├── SECURITY.md
+├── requirements.txt
+├── block_diagram_V7.svg
+├── V7/                        # Latest stable version
+│   ├── main.py
+│   ├── config.json
+│   ├── camera_config.py
+│   ├── dashboard.py
+│   ├── gesture_logic.py
+│   ├── gesture_stability.py
+│   ├── hand_detector.py
+│   ├── logger_config.py
+│   ├── ml_gesture.py
+│   ├── serial_comm.py
+│   ├── accel_offsets.ino
+│   ├── accel_offsets/
+│   │   └── accel_offsets.ino
+│   ├── SBR_7/
+│   │   └── SBR_7.ino         # Arduino firmware for V7
+│   └── ... (other support files)
+├── EOL Versions/              # Older and experimental versions
+│   ├── V3.1..3/
+│   ├── V4/
+│   ├── V4.1/
+│   ├── V5/
+│   ├── V6/
+│   ├── V6.5/
+│   ├── V6.6/
+│   ├── SBR_6.6/
+│   │   └── SBR_6.6.ino
+│   ├── SBR_6.7/
+│   │   └── SBR_6.7.ino
+│   ├── SBR_6.8/
+│   │   └── SBR_6_8.ino
+│   ├── SBR_6.9/
+│   │   └── SBR_6_9.ino
+│   └── Testing/
+│       ├── 000TEST.py
+│       ├── main.py
+│       ├── ... (other scripts)
+│       └── Testing_2/
+│           ├── main.py
+│           ├── SBR_5.ino
+│           ├── SBR_6.ino
+│           └── ...
+├── Simulation/
+│   ├── Matlab Simulation/
+│   │   └── SBR.m
+│   └── Proteus Simulation/
+│       ├── SBR.pdsprj
+│       ├── Backup Of SBR.pdsbak
+│       └── ...
+├── .gitignore
+├── .venv/                     # Python virtual environment (if present)
+├── .vscode/                   # VS Code settings (if present)
+└── __pycache__/               # Python bytecode cache
 ```
 
 Each version directory contains a small Python application that uses
 MediaPipe/OpenCV for hand detection, a configuration file (`config.json`),
 and helper modules such as `gesture_logic.py`, `hand_detector.py`, and a
-`main.py` entry point. The `requirements.txt` file in each folder lists the
-Python dependencies pinning the appropriate package versions.
+`main.py` entry point. The `requirements.txt` file in the root lists the
+Python dependencies for all versions.
 
 ## Getting Started (Latest Version)
 
