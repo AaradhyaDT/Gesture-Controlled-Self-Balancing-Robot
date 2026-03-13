@@ -18,39 +18,77 @@ class SerialComm:
         self.use_bluetooth = use_bluetooth
 
     def connect(self, config=None):
-        """
-        Connect to the Arduino serial or Bluetooth port.
+        """Connect to the Arduino serial or Bluetooth port.
+
         Set bluetooth.port in config.json to your outgoing HC-05 COM port (e.g. COM4).
+        If no port is set, the code will try to auto-detect a suitable port.
         """
         if config is None:
             config = {"serial":    {"port": None, "baud": 9600},
-                      "bluetooth": {"port": None, "baud": 9600}}
+                      "bluetooth": {"port": None, "baud": 9600, "name": None}}
 
         if self.use_bluetooth:
             port = config.get("bluetooth_port") or \
                    config.get("bluetooth", {}).get("port")
             baud = config.get("bluetooth", {}).get("baud", 9600)
-            self.logger.info(f"Bluetooth enabled, port={port!r}")
+            bt_name = config.get("bluetooth", {}).get("name")
+            self.logger.info(f"Bluetooth enabled, port={port!r}, name={bt_name!r}")
         else:
             port = config.get("serial", {}).get("port")
             baud = config.get("serial", {}).get("baud", 9600)
+            bt_name = None
             self.logger.info(f"Serial enabled, port={port!r}")
 
-        if not port:
-            ports = [p.device for p in serial.tools.list_ports.comports()]
-            if not ports:
-                self.logger.error("No serial ports found")
-                return
-            port = ports[0]
-            self.logger.info(f"Auto-detected port: {port}")
+        def try_open(candidate_port: str) -> bool:
+            try:
+                self.ser = serial.Serial(candidate_port, baud, timeout=0, write_timeout=0)
+                time.sleep(2)
+                self.logger.info(f"Connected to {candidate_port} at {baud} baud")
+                return True
+            except Exception as e:
+                self.logger.warning(f"Failed to connect to {candidate_port}: {e}")
+                self.ser = None
+                return False
 
-        try:
-            self.ser = serial.Serial(port, baud, timeout=0, write_timeout=0)
-            time.sleep(2)
-            self.logger.info(f"Connected to {port} at {baud} baud")
-        except Exception as e:
-            self.logger.error(f"Failed to connect to {port}: {e}")
-            self.ser = None
+        if port:
+            if try_open(port):
+                return
+            # fall through to try other ports (e.g., if port is stale / disconnected)
+
+        ports = list(serial.tools.list_ports.comports())
+        if not ports:
+            self.logger.error("No serial ports found")
+            return
+
+        # If a Bluetooth name is provided, try to auto-select a matching port first.
+        candidates = []
+        if self.use_bluetooth and bt_name:
+            lower_name = bt_name.lower()
+            candidates = [p.device for p in ports
+                          if lower_name in (p.description or "").lower() or
+                             lower_name in (p.manufacturer or "").lower() or
+                             lower_name in (p.hwid or "").lower()]
+
+        # If still no candidates, try to find a port that looks like a Bluetooth serial adapter.
+        if self.use_bluetooth and not candidates:
+            candidates = [p.device for p in ports
+                          if "bluetooth" in (p.description or "").lower() or
+                             "hc-05" in (p.description or "").lower() or
+                             "hc_05" in (p.description or "").lower()]
+
+        # Fallback: try all ports.
+        if not candidates:
+            candidates = [p.device for p in ports]
+
+        # Try each candidate until one works.
+        for candidate in candidates:
+            if try_open(candidate):
+                return
+
+        # If we got here, we couldn't connect to any port.
+        self.logger.error("Could not connect to any serial port. Available ports:")
+        for p in ports:
+            self.logger.error(f"  {p.device} - {p.description} ({p.hwid})")
 
     def send_byte(self, value: int):
         """
