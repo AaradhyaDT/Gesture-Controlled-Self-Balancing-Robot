@@ -1,4 +1,4 @@
-<svg width="100%" viewBox="0 0 680 960" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<svg width="100%" viewBox="0 0 680 1036" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -7,6 +7,10 @@
 
   <!-- Explicit white background for GitHub/print rendering -->
   <rect width="100%" height="100%" fill="#ffffff"/>
+
+  <g transform="translate(0,16)">
+
+  <g transform="translate(0,60)">
   <style>
     text { font-family: system-ui, sans-serif; fill: #1a1a18; }
     .th  { font-size: 14px; font-weight: 500; }
@@ -30,7 +34,7 @@
   </style>
 
   <!-- Title -->
-  <text x="340" y="36" text-anchor="middle" font-size="15" font-weight="500" fill="#1a1a18">Gesture-Controlled Self-Balancing Robot — V7 Block Diagram</text>
+  <text x="340" y="20" text-anchor="middle" font-size="15" font-weight="500" fill="#1a1a18">Gesture-Controlled Self-Balancing Robot — V7 Block Diagram</text>
 
   <!-- Column divider -->
   <line x1="340" y1="34" x2="340" y2="930" stroke="#d3d1c7" stroke-width="0.5" stroke-dasharray="4 4"/>
@@ -151,4 +155,6 @@
   <text class="ts gray-ts" x="72" y="836">Balance control</text>
   <rect x="56" y="846" width="10" height="10" rx="2" class="gray-fill"   stroke-width="0.5"/>
   <text class="ts gray-ts" x="72" y="855">Support / config</text>
+  </g>
+  </g>
 </svg>
