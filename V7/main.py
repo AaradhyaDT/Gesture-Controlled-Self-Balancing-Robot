@@ -1,14 +1,40 @@
 # main.py — V7
 #
 # Changes from V6.6:
-#   [V7-1] Both hands now map to commands via fingers_to_cmd().
-#           Speed display and count_fingers() / speed_from_fingers() removed
-#           entirely — speed control is not feasible for a self-balancing robot.
-#   [V7-2] max_num_hands = 1 in HandDetector — MediaPipe stops after the first
-#           hand found per frame. The extra [0]-index slice and second-hand
-#           drawing loop from the interim fix are no longer needed.
-#   [V7-3] Dashboard simplified — shows Hand label, Fingers, ML, CMD.
-#           No Speed field on either hand.
+#   [V7-1] Both hands map to commands. Speed display removed.
+#   [V7-2] max_num_hands=1 in HandDetector — first detected hand only.
+#   [V7-3] Dashboard shows Hand, Fingers, ML, CMD. No Speed field.
+#   [V7-4] Smooth transition mode (press 'm' to toggle):
+#
+#           DIRECT mode (default):
+#             Commands sent immediately on change — existing behaviour.
+#
+#           SMOOTH mode:
+#             Cross-group transitions (LINEAR <-> ROTATIONAL) use momentum
+#             compensation before executing the new command:
+#
+#             Step 1 — COMPENSATE:
+#               If prev command was F, inject B for the same number of
+#               frames F was held (mirrors the pid_setpoint ramp back to
+#               zero). If prev was B, inject F. If prev was S, skip step 1.
+#               Hold count is capped at the pid_setpoint ramp ceiling
+#               (2.5 / pickup = ~278 Arduino loops). Python frames are
+#               counted consistently so the ratio cancels.
+#
+#             Step 2 — STABILISE:
+#               Send Stop until gesture_stability confirms the incoming
+#               command for a full buffer (stability_frames, default 6).
+#
+#             Step 3 — EXECUTE:
+#               Send the new command.
+#
+#             Same-group transitions (F<->B, L<->R, etc.) bypass all steps.
+#
+#           Motion groups:
+#             LINEAR    : F, B, S
+#             ROTATIONAL: L, R, O, X
+#
+#           Press 'q' to quit, 'm' to toggle mode.
 
 import cv2
 import json
@@ -33,12 +59,27 @@ logger = get_logger()
 CMD_BYTES = {
     "F": 70,   # Forward    — 0 fingers
     "B": 66,   # Backward   — 1 finger
-    "R": 76,   # Turn Right — 2 fingers  (per config.json gesture_map)
-    "L": 82,   # Turn Left  — 3 fingers
+    "R": 82,   # Turn Right — 2 fingers
+    "L": 76,   # Turn Left  — 3 fingers
     "O": 79,   # Rotate CW  — 4 fingers
     "X": 88,   # Rotate CCW — 5 fingers
     "S": 83,   # E-Stop     — no hand
 }
+
+# Opposite command for momentum compensation
+OPPOSITE = {"F": "B", "B": "F"}
+
+# Motion type groups
+MOTION_GROUP = {
+    "F": "linear", "B": "linear", "S": "linear",
+    "L": "rotational", "R": "rotational",
+    "O": "rotational", "X": "rotational",
+}
+
+# Transition states
+STATE_IDLE       = "idle"        # normal operation
+STATE_COMPENSATE = "compensate"  # injecting opposite command
+STATE_STABILISE  = "stabilise"   # holding Stop, waiting for stability
 
 # Load config
 CONFIG_FILE = os.path.join(os.path.dirname(__file__), "config.json")
@@ -56,6 +97,8 @@ if os.path.exists(CONFIG_FILE):
 else:
     logger.warning(f"{CONFIG_FILE} not found — using defaults")
 
+STABILITY_FRAMES = config.get("stability_frames", 6)
+
 # Serial / Bluetooth
 use_bt      = config.get("bluetooth", {}).get("enabled", False)
 serial_comm = SerialComm(logger, use_bluetooth=use_bt)
@@ -72,9 +115,37 @@ detector  = HandDetector()
 stability = GestureStability()
 ml        = MLGesture()
 
-prev_cmd = ""
+# State
+prev_cmd    = ""
+smooth_mode = False
 
-logger.info("System started — V7 single-hand command mode (both hands supported)")
+# Smooth transition state machine
+trans_state   = STATE_IDLE
+pending_cmd   = ""    # the new command to execute after transition
+comp_cmd      = ""    # the compensation command being injected (B or F)
+comp_total    = 0     # how many frames to inject compensation for
+comp_done     = 0     # how many compensation frames sent so far
+stable_count  = 0     # consecutive frames pending_cmd confirmed during stabilise
+
+# Linear hold counter — tracks how long F or B has been continuously held
+linear_hold   = 0     # increments each frame F or B is the confirmed command
+
+logger.info("System started — V7 | DIRECT mode | press 'm' to toggle Smooth mode")
+
+
+def cross_group(cmd_a: str, cmd_b: str) -> bool:
+    return MOTION_GROUP.get(cmd_a) != MOTION_GROUP.get(cmd_b)
+
+
+def reset_transition():
+    global trans_state, pending_cmd, comp_cmd, comp_total, comp_done, stable_count
+    trans_state  = STATE_IDLE
+    pending_cmd  = ""
+    comp_cmd     = ""
+    comp_total   = 0
+    comp_done    = 0
+    stable_count = 0
+
 
 while True:
     ret, frame = cap.read()
@@ -88,22 +159,16 @@ while True:
     gesture_cmd    = None
 
     if result.multi_hand_landmarks:
-
-        # [V7-2] Only process the first detected hand — ignore any others.
-        hand      = result.multi_hand_landmarks[0]
-        raw_label = result.multi_handedness[0].classification[0].label
-
-        # MediaPipe mirrors labels — swap to get the user's actual hand side
+        hand       = result.multi_hand_landmarks[0]
+        raw_label  = result.multi_handedness[0].classification[0].label
         user_label = "Right" if raw_label == "Left" else "Left"
 
-        # Finger array and command — same logic for both hands
         fingers    = ml.get_fingers(hand.landmark, raw_label)
         ml_gesture = ml.classify(hand.landmark, raw_label)
         cmd        = fingers_to_cmd(fingers)
         gesture_cmd = stability.update(cmd)
 
         detector.draw(frame, hand)
-
         dashboard_data = {
             user_label: {
                 "Fingers": fingers,
@@ -111,27 +176,123 @@ while True:
                 "CMD":     gesture_cmd,
             }
         }
+    else:
+        gesture_cmd = stability.update("S")
 
+    # ── Linear hold counter ───────────────────────────────────────────────
+    # Track consecutive frames of F or B so we know how much momentum
+    # has built up. Capped at 278 frames (~pid_setpoint ramp ceiling).
+    if gesture_cmd in ("F", "B"):
+        if gesture_cmd == prev_cmd:
+            linear_hold = min(linear_hold + 1, 278)
+        else:
+            linear_hold = 1
+    elif gesture_cmd == "S":
+        # Decay hold on Stop — robot is ramping back down
+        linear_hold = max(linear_hold - 1, 0)
+    else:
+        linear_hold = 0
+
+    # ── Command dispatch ──────────────────────────────────────────────────
+
+    if not smooth_mode:
+        # DIRECT mode
         if gesture_cmd != prev_cmd:
             byte_val = CMD_BYTES.get(gesture_cmd, 83)
             serial_comm.send_byte(byte_val)
-            logger.info(f"CMD: {gesture_cmd} -> byte {byte_val} ({user_label} hand)")
+            logger.info(f"[DIRECT] {gesture_cmd} -> {byte_val}")
             prev_cmd = gesture_cmd
 
     else:
-        # No hand detected — emergency stop
-        gesture_cmd = stability.update("S")
-        if prev_cmd != "S":
+        # SMOOTH mode state machine
+        if trans_state == STATE_IDLE:
+            if gesture_cmd != prev_cmd:
+                if cross_group(prev_cmd, gesture_cmd):
+                    # Cross-group: start transition
+                    pending_cmd = gesture_cmd
+                    opp         = OPPOSITE.get(prev_cmd)
+
+                    if opp and linear_hold > 0:
+                        # Step 1: compensate with opposite command
+                        trans_state = STATE_COMPENSATE
+                        comp_cmd    = opp
+                        comp_total  = linear_hold
+                        comp_done   = 0
+                        serial_comm.send_byte(CMD_BYTES[comp_cmd])
+                        logger.info(f"[SMOOTH] Compensate: {prev_cmd} held {linear_hold} frames -> inject {comp_cmd}")
+                        prev_cmd = comp_cmd
+                    else:
+                        # No momentum (came from S) — skip to stabilise
+                        trans_state  = STATE_STABILISE
+                        stable_count = 0
+                        serial_comm.send_byte(CMD_BYTES["S"])
+                        logger.info(f"[SMOOTH] No momentum, skip to stabilise -> {pending_cmd}")
+                        prev_cmd = "S"
+                else:
+                    # Same group: send immediately
+                    byte_val = CMD_BYTES.get(gesture_cmd, 83)
+                    serial_comm.send_byte(byte_val)
+                    logger.info(f"[SMOOTH] Same-group: {gesture_cmd} -> {byte_val}")
+                    prev_cmd = gesture_cmd
+
+        elif trans_state == STATE_COMPENSATE:
+            comp_done += 1
+            if comp_done < comp_total:
+                # Keep injecting compensation
+                serial_comm.send_byte(CMD_BYTES[comp_cmd])
+            else:
+                # Compensation done — move to stabilise
+                trans_state  = STATE_STABILISE
+                stable_count = 0
+                serial_comm.send_byte(CMD_BYTES["S"])
+                logger.info(f"[SMOOTH] Compensation done ({comp_done} frames) -> stabilising")
+                prev_cmd = "S"
+
+        elif trans_state == STATE_STABILISE:
             serial_comm.send_byte(CMD_BYTES["S"])
-            logger.info("CMD: S=83 (no hand — emergency stop)")
-            prev_cmd = "S"
+
+            if gesture_cmd == pending_cmd:
+                stable_count += 1
+            else:
+                # Gesture changed — update target, reset count
+                pending_cmd  = gesture_cmd
+                stable_count = 1
+                logger.info(f"[SMOOTH] Pending updated to {pending_cmd} mid-stabilise")
+
+            if stable_count >= STABILITY_FRAMES:
+                # Robot stable and gesture confirmed — execute
+                byte_val = CMD_BYTES.get(pending_cmd, 83)
+                serial_comm.send_byte(byte_val)
+                logger.info(f"[SMOOTH] Execute: {pending_cmd} -> {byte_val}")
+                prev_cmd    = pending_cmd
+                linear_hold = 0
+                reset_transition()
+
+    # ── Mode + transition indicator ───────────────────────────────────────
+    if trans_state == STATE_COMPENSATE:
+        status = f"compensating {comp_done}/{comp_total}"
+    elif trans_state == STATE_STABILISE:
+        status = f"stabilising {stable_count}/{STABILITY_FRAMES}"
+    else:
+        status = "m=toggle"
+
+    mode_str   = "SMOOTH" if smooth_mode else "DIRECT"
+    hud_label  = f"{mode_str} mode | {status}"
+    cv2.putText(frame, hud_label, (10, frame.shape[0] - 10),
+                cv2.FONT_HERSHEY_DUPLEX, 0.42, (0, 0, 0), 1, cv2.LINE_AA)
 
     draw_dashboard(frame, dashboard_data)
     enforce_aspect_ratio()
     cv2.imshow(WINDOW_NAME, frame)
 
-    if cv2.waitKey(1) & 0xFF == ord("q"):
+    key = cv2.waitKey(1) & 0xFF
+    if key == ord("q"):
         break
+    elif key == ord("m"):
+        smooth_mode = not smooth_mode
+        linear_hold = 0
+        reset_transition()
+        logger.info(f"Mode -> {'SMOOTH' if smooth_mode else 'DIRECT'}")
 
 cap.release()
 serial_comm.close()
