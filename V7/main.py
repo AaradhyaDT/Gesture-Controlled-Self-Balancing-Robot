@@ -4,10 +4,9 @@
 #   [V7-1] Both hands now map to commands via fingers_to_cmd().
 #           Speed display and count_fingers() / speed_from_fingers() removed
 #           entirely — speed control is not feasible for a self-balancing robot.
-#   [V7-2] Only one hand is processed per frame. Whichever hand MediaPipe
-#           reports first is used; any additional hand detected in the same
-#           frame is ignored. This prevents conflicting commands if both hands
-#           are briefly visible.
+#   [V7-2] max_num_hands = 1 in HandDetector — MediaPipe stops after the first
+#           hand found per frame. The extra [0]-index slice and second-hand
+#           drawing loop from the interim fix are no longer needed.
 #   [V7-3] Dashboard simplified — shows Hand label, Fingers, ML, CMD.
 #           No Speed field on either hand.
 
@@ -103,12 +102,7 @@ while True:
         cmd        = fingers_to_cmd(fingers)
         gesture_cmd = stability.update(cmd)
 
-        # Draw landmarks for the active hand only
         detector.draw(frame, hand)
-
-        # Also draw any additional hands that are visible (but don't use them)
-        for extra_hand in result.multi_hand_landmarks[1:]:
-            detector.draw(frame, extra_hand)
 
         dashboard_data = {
             user_label: {
