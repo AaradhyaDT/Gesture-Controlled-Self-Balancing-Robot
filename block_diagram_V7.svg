@@ -110,7 +110,7 @@
   <!-- Command decoder -->
   <rect x="380" y="574" width="240" height="52" rx="8" stroke-width="0.5" class="coral-fill"/>
   <text class="th coral-th" x="500" y="594" text-anchor="middle" dominant-baseline="central">Command decoder</text>
-  <text class="ts coral-ts" x="500" y="612" text-anchor="middle" dominant-baseline="central">70=F 66=B 76=L 82=R 79=O 88=X 83=S</text>
+  <text class="ts coral-ts" x="500" y="612" text-anchor="middle" dominant-baseline="central">70=F, 66=B, 76=L, 82=R 79=O, 88=X, 83=S</text>
   <line x1="500" y1="626" x2="500" y2="648" class="arr" marker-end="url(#arrow)" stroke="#888780"/>
 
   <!-- MPU-6050 -->
