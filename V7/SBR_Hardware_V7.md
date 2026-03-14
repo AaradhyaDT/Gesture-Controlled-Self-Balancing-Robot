@@ -61,7 +61,7 @@
 - **Serial/Bluetooth:** Uses pyserial to send command bytes
 - **Configurable Ports:** Set in config.json (Bluetooth/Serial)
 
-### Arduino Firmware (V6.9)
+### Arduino Firmware (V7)
 - **Receives command bytes via Bluetooth (primary) or USB Serial (fallback)**
 - **Executes motion based on received command**
 - **PID control for self-balancing**

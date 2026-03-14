@@ -33,8 +33,8 @@ logger = get_logger()
 CMD_BYTES = {
     "F": 70,   # Forward    — 0 fingers
     "B": 66,   # Backward   — 1 finger
-    "R": 82,   # Turn Right — 2 fingers  (per config.json gesture_map)
-    "L": 76,   # Turn Left  — 3 fingers
+    "R": 76,   # Turn Right — 2 fingers  (per config.json gesture_map)
+    "L": 82,   # Turn Left  — 3 fingers
     "O": 79,   # Rotate CW  — 4 fingers
     "X": 88,   # Rotate CCW — 5 fingers
     "S": 83,   # E-Stop     — no hand

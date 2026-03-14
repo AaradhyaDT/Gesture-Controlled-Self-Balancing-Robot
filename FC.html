@@ -1,0 +1,154 @@
+<svg width="680" viewBox="0 0 680 1280" xmlns="http://www.w3.org/2000/svg" font-family="Arial,Helvetica,sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <style>
+    .th  { font-size: 12px; font-weight: 700; fill: #000000; font-family: Arial, Helvetica, sans-serif; }
+    .ts  { font-size: 11px; font-weight: 400; fill: #000000; font-family: Arial, Helvetica, sans-serif; }
+    .lbl { font-size: 11px; font-weight: 700; fill: #000000; font-family: Arial, Helvetica, sans-serif; }
+    .box { fill: #ffffff; stroke: #000000; stroke-width: 1; }
+    .box-gray { fill: #eeeeee; stroke: #000000; stroke-width: 1; }
+    .arr { fill: none; stroke: #000000; stroke-width: 1.2; }
+  </style>
+
+  <text class="th" x="340" y="22" text-anchor="middle" font-size="13">Flowchart -- page 1 of 2: PC gesture pipeline (V7)</text>
+
+  <!-- START oval  cy=58, h=52 => bottom=84 -->
+  <ellipse cx="340" cy="58" rx="110" ry="26" class="box-gray"/>
+  <text class="th" x="340" y="52" text-anchor="middle" dominant-baseline="central">Start</text>
+  <text class="ts" x="340" y="68" text-anchor="middle" dominant-baseline="central">Idle state -- main.py</text>
+  <!-- arrow: 84 -> 100 -->
+  <line x1="340" y1="84" x2="340" y2="100" class="arr" marker-end="url(#arrow)"/>
+
+  <!-- Init serial  y=100 h=56 bottom=156 -->
+  <rect x="190" y="100" width="300" height="56" rx="6" class="box"/>
+  <text class="th" x="340" y="120" text-anchor="middle" dominant-baseline="central">serial_comm.py -- connect()</text>
+  <text class="ts" x="340" y="138" text-anchor="middle" dominant-baseline="central">BT primary (HC-05) | USB Serial fallback</text>
+  <!-- arrow 156->172 -->
+  <line x1="340" y1="156" x2="340" y2="172" class="arr" marker-end="url(#arrow)"/>
+
+  <!-- Capture frame  y=172 h=56 bottom=228 -->
+  <rect x="190" y="172" width="300" height="56" rx="6" class="box"/>
+  <text class="th" x="340" y="192" text-anchor="middle" dominant-baseline="central">Capture frame from webcam</text>
+  <text class="ts" x="340" y="210" text-anchor="middle" dominant-baseline="central">640x360 px, 60 fps -- camera_config.py</text>
+  <!-- arrow 228->244 -->
+  <line x1="340" y1="228" x2="340" y2="244" class="arr" marker-end="url(#arrow)"/>
+
+  <!-- MediaPipe  y=244 h=56 bottom=300 -->
+  <rect x="190" y="244" width="300" height="56" rx="6" class="box"/>
+  <text class="th" x="340" y="264" text-anchor="middle" dominant-baseline="central">hand_detector.py -- MediaPipe Hands</text>
+  <text class="ts" x="340" y="282" text-anchor="middle" dominant-baseline="central">max_num_hands=1  (either hand accepted)</text>
+  <!-- arrow 300->316 -->
+  <line x1="340" y1="300" x2="340" y2="316" class="arr" marker-end="url(#arrow)"/>
+
+  <!-- DIAMOND: Hand detected?  apex=316 mid=360 base=404  half-width=130 -->
+  <polygon points="340,316 470,360 340,404 210,360" class="box"/>
+  <text class="th" x="340" y="353" text-anchor="middle" dominant-baseline="central">Hand</text>
+  <text class="th" x="340" y="369" text-anchor="middle" dominant-baseline="central">detected?</text>
+
+  <!-- NO branch: left out of diamond (210,360), across, down to E-Stop box, then loop back up -->
+  <!-- E-Stop box  x=30 y=330 w=148 h=60 -->
+  <rect x="30" y="330" width="148" height="60" rx="6" class="box"/>
+  <text class="th" x="104" y="350" text-anchor="middle" dominant-baseline="central">Send byte 83</text>
+  <text class="ts" x="104" y="368" text-anchor="middle" dominant-baseline="central">E-Stop -- no hand</text>
+  <!-- arrow: diamond left (210,360) -> E-Stop right (178,360) -->
+  <line x1="210" y1="360" x2="178" y2="360" class="arr" marker-end="url(#arrow)"/>
+  <text class="lbl" x="190" y="352">NO</text>
+  <!-- loop: E-Stop left (30,360) -> col 14 -> up to y=200 -> right to capture box (190,200) -->
+  <path d="M 30 360 L 14 360 L 14 200 L 190 200" fill="none" stroke="#000000" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+  <!-- YES down from diamond base (340,404) -->
+  <line x1="340" y1="404" x2="340" y2="420" class="arr" marker-end="url(#arrow)"/>
+  <text class="lbl" x="348" y="416">YES</text>
+
+  <!-- ml_gesture get_fingers  y=420 h=56 bottom=476 -->
+  <rect x="190" y="420" width="300" height="56" rx="6" class="box"/>
+  <text class="th" x="340" y="440" text-anchor="middle" dominant-baseline="central">ml_gesture.py -- get_fingers()</text>
+  <text class="ts" x="340" y="458" text-anchor="middle" dominant-baseline="central">Finger array [0-5], thumb logic per hand label</text>
+  <!-- arrow 476->492 -->
+  <line x1="340" y1="476" x2="340" y2="492" class="arr" marker-end="url(#arrow)"/>
+
+  <!-- gesture_logic fingers_to_cmd  y=492 h=72 bottom=564 -->
+  <rect x="160" y="492" width="360" height="72" rx="6" class="box"/>
+  <text class="th" x="340" y="514" text-anchor="middle" dominant-baseline="central">gesture_logic.py -- fingers_to_cmd()</text>
+  <text class="ts" x="340" y="532" text-anchor="middle" dominant-baseline="central">sum(fingers) maps via config.json gesture_map</text>
+  <text class="ts" x="340" y="550" text-anchor="middle" dominant-baseline="central">0=F  1=B  2=L  3=R  4=O (CW)  5=X (CCW)</text>
+  <!-- arrow 564->580 -->
+  <line x1="340" y1="564" x2="340" y2="580" class="arr" marker-end="url(#arrow)"/>
+
+  <!-- gesture_stability  y=580 h=68 bottom=648 -->
+  <rect x="190" y="580" width="300" height="68" rx="6" class="box"/>
+  <text class="th" x="340" y="600" text-anchor="middle" dominant-baseline="central">gesture_stability.py -- update(cmd)</text>
+  <text class="ts" x="340" y="618" text-anchor="middle" dominant-baseline="central">6-frame deque buffer (stability_frames)</text>
+  <text class="ts" x="340" y="636" text-anchor="middle" dominant-baseline="central">Holds last confirmed cmd until new one stable</text>
+  <!-- arrow 648->664 -->
+  <line x1="340" y1="648" x2="340" y2="664" class="arr" marker-end="url(#arrow)"/>
+
+  <!-- DIAMOND: gesture_cmd changed?  apex=664 mid=704 base=744 half-width=120 -->
+  <polygon points="340,664 460,704 340,744 220,704" class="box"/>
+  <text class="th" x="340" y="697" text-anchor="middle" dominant-baseline="central">gesture_cmd</text>
+  <text class="th" x="340" y="713" text-anchor="middle" dominant-baseline="central">!= prev_cmd?</text>
+
+  <!-- NO: loop back left to capture box top  -->
+  <path d="M 220 704 L 14 704 L 14 200 L 190 200" fill="none" stroke="#000000" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text class="lbl" x="174" y="697">NO</text>
+
+  <!-- YES down -->
+  <line x1="340" y1="744" x2="340" y2="760" class="arr" marker-end="url(#arrow)"/>
+  <text class="lbl" x="348" y="756">YES</text>
+
+  <!-- dashboard display (parallelogram = I/O)  y=760 h=60 bottom=820 -->
+  <polygon points="190,760 490,760 470,820 170,820" class="box"/>
+  <text class="th" x="330" y="782" text-anchor="middle" dominant-baseline="central">dashboard.py -- draw_dashboard()</text>
+  <text class="ts" x="330" y="800" text-anchor="middle" dominant-baseline="central">Overlay: fingers, ML label, CMD on camera feed</text>
+  <!-- arrow 820->836 -->
+  <line x1="340" y1="820" x2="340" y2="836" class="arr" marker-end="url(#arrow)"/>
+
+  <!-- serial_comm send_byte  y=836 h=68 bottom=904 -->
+  <rect x="190" y="836" width="300" height="68" rx="6" class="box"/>
+  <text class="th" x="340" y="858" text-anchor="middle" dominant-baseline="central">serial_comm.py -- send_byte(byte_val)</text>
+  <text class="ts" x="340" y="876" text-anchor="middle" dominant-baseline="central">CMD_BYTES dict: gesture str -> raw int byte</text>
+  <text class="ts" x="340" y="894" text-anchor="middle" dominant-baseline="central">BT primary (HC-05 D10/D11) | USB fallback</text>
+  <!-- arrow 904->920 -->
+  <line x1="340" y1="904" x2="340" y2="920" class="arr" marker-end="url(#arrow)"/>
+
+  <!-- DIAMOND: BT received by Arduino?  apex=920 mid=962 base=1004 hw=130 -->
+  <polygon points="340,920 470,962 340,1004 210,962" class="box"/>
+  <text class="th" x="340" y="955" text-anchor="middle" dominant-baseline="central">BT cmd received</text>
+  <text class="th" x="340" y="971" text-anchor="middle" dominant-baseline="central">by Arduino?</text>
+
+  <!-- NO: loop left back to send_byte top -->
+  <path d="M 210 962 L 144 962 L 144 852 L 190 852" fill="none" stroke="#000000" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text class="lbl" x="152" y="955">NO</text>
+
+  <!-- YES -->
+  <line x1="340" y1="1004" x2="340" y2="1020" class="arr" marker-end="url(#arrow)"/>
+  <text class="lbl" x="348" y="1016">YES</text>
+
+  <!-- To page 2  y=1020 h=56 bottom=1076 -->
+  <rect x="190" y="1020" width="300" height="56" rx="6" class="box-gray"/>
+  <text class="th" x="340" y="1042" text-anchor="middle" dominant-baseline="central">To page 2:</text>
+  <text class="ts" x="340" y="1060" text-anchor="middle" dominant-baseline="central">Arduino received and decoded command</text>
+  <!-- arrow 1076->1092 -->
+  <line x1="340" y1="1076" x2="340" y2="1092" class="arr" marker-end="url(#arrow)"/>
+
+  <!-- DIAMOND: Continue?  apex=1092 mid=1128 base=1164 hw=110 -->
+  <polygon points="340,1092 450,1128 340,1164 230,1128" class="box"/>
+  <text class="th" x="340" y="1128" text-anchor="middle" dominant-baseline="central">Continue?</text>
+
+  <!-- YES: right out, up to capture box right edge (490, 200) -->
+  <path d="M 450 1128 L 578 1128 L 578 200 L 490 200" fill="none" stroke="#000000" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text class="lbl" x="458" y="1120">YES</text>
+
+  <!-- NO: down -->
+  <line x1="340" y1="1164" x2="340" y2="1184" class="arr" marker-end="url(#arrow)"/>
+  <text class="lbl" x="348" y="1178">NO</text>
+
+  <!-- STOP oval -->
+  <ellipse cx="340" cy="1210" rx="110" ry="26" class="box-gray"/>
+  <text class="th" x="340" y="1204" text-anchor="middle" dominant-baseline="central">Stop</text>
+  <text class="ts" x="340" y="1220" text-anchor="middle" dominant-baseline="central">serial_comm.close()</text>
+</svg>
