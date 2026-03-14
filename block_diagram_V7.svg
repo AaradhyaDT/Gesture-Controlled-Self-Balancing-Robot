@@ -34,7 +34,7 @@
   </style>
 
   <!-- Title -->
-  <text x="340" y="36" text-anchor="middle" font-size="15" font-weight="500" fill="#1a1a18">Gesture-Controlled Self-Balancing Robot — V7 Block Diagram</text>
+  <text x="340" y="-8" text-anchor="middle" font-size="15" font-weight="500" fill="#1a1a18">Gesture-Controlled Self-Balancing Robot — V7 Block Diagram</text>
 
   <!-- Column divider -->
   <line x1="340" y1="34" x2="340" y2="930" stroke="#d3d1c7" stroke-width="0.5" stroke-dasharray="4 4"/>
