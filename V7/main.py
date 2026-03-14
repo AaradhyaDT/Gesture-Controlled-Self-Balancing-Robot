@@ -1,13 +1,15 @@
-# main.py — V6.6
+# main.py — V7
 #
-# Changes from V6.5:
-#   [V6.6-1] cmd = "-" set in Left-hand branch so cmd is always defined
-#             before hand_data dict is built — fixes NameError when only
-#             Left hand is visible.
-#   [V6.6-2] gesture_cmd assigned unconditionally from stability.update()
-#             because GestureStability.update() now always returns the last
-#             confirmed command (never None). Removes the silent-drop bug
-#             that prevented 0-finger fist from sending Forward.
+# Changes from V6.6:
+#   [V7-1] Both hands now map to commands via fingers_to_cmd().
+#           Speed display and count_fingers() / speed_from_fingers() removed
+#           entirely — speed control is not feasible for a self-balancing robot.
+#   [V7-2] Only one hand is processed per frame. Whichever hand MediaPipe
+#           reports first is used; any additional hand detected in the same
+#           frame is ignored. This prevents conflicting commands if both hands
+#           are briefly visible.
+#   [V7-3] Dashboard simplified — shows Hand label, Fingers, ML, CMD.
+#           No Speed field on either hand.
 
 import cv2
 import json
@@ -17,14 +19,14 @@ import re
 
 warnings.filterwarnings("ignore", category=UserWarning, module="google.protobuf")
 
-from camera_config    import init_camera, WINDOW_NAME, enforce_aspect_ratio
-from serial_comm      import SerialComm
-from hand_detector    import HandDetector
-from gesture_logic    import count_fingers, fingers_to_cmd, speed_from_fingers
+from camera_config     import init_camera, WINDOW_NAME, enforce_aspect_ratio
+from serial_comm       import SerialComm
+from hand_detector     import HandDetector
+from gesture_logic     import fingers_to_cmd
 from gesture_stability import GestureStability
-from ml_gesture       import MLGesture
-from dashboard        import draw_dashboard
-from logger_config    import get_logger
+from ml_gesture        import MLGesture
+from dashboard         import draw_dashboard
+from logger_config     import get_logger
 
 logger = get_logger()
 
@@ -32,8 +34,8 @@ logger = get_logger()
 CMD_BYTES = {
     "F": 70,   # Forward    — 0 fingers
     "B": 66,   # Backward   — 1 finger
-    "L": 76,   # Turn Left  — 2 fingers
-    "R": 82,   # Turn Right — 3 fingers
+    "R": 82,   # Turn Right — 2 fingers  (per config.json gesture_map)
+    "L": 76,   # Turn Left  — 3 fingers
     "O": 79,   # Rotate CW  — 4 fingers
     "X": 88,   # Rotate CCW — 5 fingers
     "S": 83,   # E-Stop     — no hand
@@ -72,9 +74,8 @@ stability = GestureStability()
 ml        = MLGesture()
 
 prev_cmd = ""
-speed    = 0
 
-logger.info("System started — V6.6 finger count protocol")
+logger.info("System started — V7 single-hand command mode (both hands supported)")
 
 while True:
     ret, frame = cap.read()
@@ -88,46 +89,44 @@ while True:
     gesture_cmd    = None
 
     if result.multi_hand_landmarks:
-        hand_data = {}
 
-        for i, hand in enumerate(result.multi_hand_landmarks):
-            raw_label  = result.multi_handedness[i].classification[0].label
-            user_label = "Right" if raw_label == "Left" else "Left"
+        # [V7-2] Only process the first detected hand — ignore any others.
+        hand      = result.multi_hand_landmarks[0]
+        raw_label = result.multi_handedness[0].classification[0].label
 
-            # Finger array — sole source of truth for commands
-            fingers    = ml.get_fingers(hand.landmark, raw_label)
+        # MediaPipe mirrors labels — swap to get the user's actual hand side
+        user_label = "Right" if raw_label == "Left" else "Left"
 
-            # ML label — dashboard display only
-            ml_gesture = ml.classify(hand.landmark, raw_label)
+        # Finger array and command — same logic for both hands
+        fingers    = ml.get_fingers(hand.landmark, raw_label)
+        ml_gesture = ml.classify(hand.landmark, raw_label)
+        cmd        = fingers_to_cmd(fingers)
+        gesture_cmd = stability.update(cmd)
 
-            if user_label == "Right":
-                cmd         = fingers_to_cmd(fingers)
-                gesture_cmd = stability.update(cmd)
-            else:
-                cmd   = "-"
-                speed = speed_from_fingers(count_fingers(hand.landmark, raw_label))
+        # Draw landmarks for the active hand only
+        detector.draw(frame, hand)
 
-            hand_data[user_label] = {
+        # Also draw any additional hands that are visible (but don't use them)
+        for extra_hand in result.multi_hand_landmarks[1:]:
+            detector.draw(frame, extra_hand)
+
+        dashboard_data = {
+            user_label: {
                 "Fingers": fingers,
                 "ML":      ml_gesture,
-                "CMD":     cmd   if user_label == "Right" else "-",
-                "Speed":   speed if user_label == "Left"  else "-",
+                "CMD":     gesture_cmd,
             }
+        }
 
-            detector.draw(frame, hand)
-
-        dashboard_data = hand_data
-
-        if gesture_cmd and gesture_cmd != prev_cmd:
+        if gesture_cmd != prev_cmd:
             byte_val = CMD_BYTES.get(gesture_cmd, 83)
             serial_comm.send_byte(byte_val)
-            logger.info(f"CMD: {gesture_cmd} -> byte {byte_val}")
+            logger.info(f"CMD: {gesture_cmd} -> byte {byte_val} ({user_label} hand)")
             prev_cmd = gesture_cmd
 
     else:
         # No hand detected — emergency stop
-        gesture_cmd = "S"
-        speed       = 0
+        gesture_cmd = stability.update("S")
         if prev_cmd != "S":
             serial_comm.send_byte(CMD_BYTES["S"])
             logger.info("CMD: S=83 (no hand — emergency stop)")

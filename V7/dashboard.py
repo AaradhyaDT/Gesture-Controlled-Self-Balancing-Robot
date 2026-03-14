@@ -1,13 +1,18 @@
-# dashboard.py — V6.5 (unchanged in V6.6)
+# dashboard.py — V7
+#
+# Changes from V6.5:
+#   [V7-1] Speed field removed — speed control dropped entirely.
+#   [V7-2] No longer filters fields by hand side (Left/Right).
+#           Displays Fingers, ML, and CMD for whichever hand is active.
 
 import cv2
 
 
 def draw_dashboard(frame, data: dict):
     """
-    Overlay hand info on the camera frame.
-    Left hand:  shows Fingers and Speed — CMD is hidden.
-    Right hand: shows Fingers, ML label, and CMD — Speed is hidden.
+    Overlay gesture info on the camera frame.
+    Shows: hand side label | Fingers | ML | CMD
+    Works identically for Left or Right hand — no Speed field.
     """
     h, w = frame.shape[:2]
 
@@ -23,16 +28,7 @@ def draw_dashboard(frame, data: dict):
         if not isinstance(values, dict):
             continue
 
-        filtered_values = {}
-        for k, v in values.items():
-            if hand.lower() == "left"  and k.lower() == "cmd":   continue
-            if hand.lower() == "right" and k.lower() == "speed": continue
-            filtered_values[k] = v
-
-        if not filtered_values:
-            continue
-
-        parts = [hand] + [f"{k}: {v}" for k, v in filtered_values.items()]
+        parts = [hand] + [f"{k}: {v}" for k, v in values.items()]
         text  = " | ".join(parts)
 
         cv2.putText(frame, text, (x, y), font, scale, (0, 0, 0), thickness, cv2.LINE_AA)
