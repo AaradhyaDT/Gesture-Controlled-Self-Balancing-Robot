@@ -1,26 +1,43 @@
-<svg width="100%" viewBox="0 0 680 960" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<svg width="100%" viewBox="0 0 680 1036" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
   </defs>
+
+  <!-- Explicit white background for GitHub/print rendering -->
+  <rect width="100%" height="100%" fill="#ffffff"/>
+
+  <g transform="translate(0,16)">
+
+  <g transform="translate(0,60)">
   <style>
-    text { font-family: system-ui, sans-serif; fill: #222; }
-    .th  { font-size: 14px; font-weight: 500; fill: #111; }
-    .ts  { font-size: 12px; font-weight: 400; fill: #555; }
-    .arr { fill: none; stroke: #888; stroke-width: 1.2; }
-    .teal-fill, .purple-fill, .coral-fill, .blue-fill, .gray-fill {
-      fill: #f7f7f7; stroke: #888;
-    }
-    .teal-th, .purple-th, .coral-th, .blue-th, .gray-th { fill: #111; }
-    .teal-ts, .purple-ts, .coral-ts, .blue-ts, .gray-ts  { fill: #555; }
+    text { font-family: system-ui, sans-serif; fill: #1a1a18; }
+    .th  { font-size: 14px; font-weight: 500; }
+    .ts  { font-size: 12px; font-weight: 400; fill: #5f5e5a; }
+    .arr { fill: none; stroke: #888780; stroke-width: 1.2; }
+    .teal-fill   { fill: #e1f5ee; stroke: #0f6e56; }
+    .purple-fill { fill: #eeedfe; stroke: #534ab7; }
+    .coral-fill  { fill: #faece7; stroke: #993c1d; }
+    .blue-fill   { fill: #e6f1fb; stroke: #185fa5; }
+    .gray-fill   { fill: #f1efe8; stroke: #5f5e5a; }
+    .teal-th   { fill: #085041; }
+    .purple-th { fill: #3c3489; }
+    .coral-th  { fill: #712b13; }
+    .blue-th   { fill: #0c447c; }
+    .gray-th   { fill: #444441; }
+    .teal-ts   { fill: #0f6e56; }
+    .purple-ts { fill: #534ab7; }
+    .coral-ts  { fill: #993c1d; }
+    .blue-ts   { fill: #185fa5; }
+    .gray-ts   { fill: #5f5e5a; }
   </style>
 
   <!-- Title -->
-  <text x="340" y="20" text-anchor="middle" font-size="15" font-weight="500" fill="#111">Gesture-Controlled Self-Balancing Robot — V7 Block Diagram</text>
+  <text x="340" y="-8" text-anchor="middle" font-size="15" font-weight="500" fill="#1a1a18">Gesture-Controlled Self-Balancing Robot — V7 Block Diagram</text>
 
   <!-- Column divider -->
-  <line x1="340" y1="34" x2="340" y2="930" stroke="#bbb" stroke-width="0.5" stroke-dasharray="4 4"/>
+  <line x1="340" y1="34" x2="340" y2="930" stroke="#d3d1c7" stroke-width="0.5" stroke-dasharray="4 4"/>
   <text class="ts" x="170" y="46" text-anchor="middle">PC (Python 3.10.11)</text>
   <text class="ts" x="510" y="46" text-anchor="middle">Arduino UNO (Firmware V7)</text>
 
@@ -28,37 +45,37 @@
   <rect x="60" y="56" width="240" height="52" rx="8" stroke-width="0.5" class="teal-fill"/>
   <text class="th teal-th" x="180" y="76" text-anchor="middle" dominant-baseline="central">Webcam</text>
   <text class="ts teal-ts" x="180" y="94" text-anchor="middle" dominant-baseline="central">640×360 px, 60 fps — camera_config.py</text>
-  <line x1="180" y1="108" x2="180" y2="130" class="arr" marker-end="url(#arrow)" stroke="#888"/>
+  <line x1="180" y1="108" x2="180" y2="130" class="arr" marker-end="url(#arrow)" stroke="#0f6e56"/>
 
   <!-- Hand detector -->
   <rect x="60" y="130" width="240" height="52" rx="8" stroke-width="0.5" class="teal-fill"/>
   <text class="th teal-th" x="180" y="150" text-anchor="middle" dominant-baseline="central">Hand detector</text>
   <text class="ts teal-ts" x="180" y="168" text-anchor="middle" dominant-baseline="central">MediaPipe Hands — max_num_hands=1</text>
-  <line x1="180" y1="182" x2="180" y2="204" class="arr" marker-end="url(#arrow)" stroke="#888"/>
+  <line x1="180" y1="182" x2="180" y2="204" class="arr" marker-end="url(#arrow)" stroke="#888780"/>
 
   <!-- Either hand CMD -->
   <rect x="60" y="204" width="240" height="52" rx="8" stroke-width="0.5" class="gray-fill"/>
   <text class="th gray-th" x="180" y="224" text-anchor="middle" dominant-baseline="central">Either hand → CMD</text>
   <text class="ts gray-ts" x="180" y="242" text-anchor="middle" dominant-baseline="central">First detected hand, no hand-side split</text>
-  <line x1="180" y1="256" x2="180" y2="278" class="arr" marker-end="url(#arrow)" stroke="#888"/>
+  <line x1="180" y1="256" x2="180" y2="278" class="arr" marker-end="url(#arrow)" stroke="#888780"/>
 
   <!-- ml_gesture.py -->
   <rect x="60" y="278" width="240" height="52" rx="8" stroke-width="0.5" class="purple-fill"/>
   <text class="th purple-th" x="180" y="298" text-anchor="middle" dominant-baseline="central">ml_gesture.py</text>
   <text class="ts purple-ts" x="180" y="316" text-anchor="middle" dominant-baseline="central">Finger array [0–5] + ML label display</text>
-  <line x1="180" y1="330" x2="180" y2="352" class="arr" marker-end="url(#arrow)" stroke="#888"/>
+  <line x1="180" y1="330" x2="180" y2="352" class="arr" marker-end="url(#arrow)" stroke="#888780"/>
 
   <!-- gesture_logic.py -->
   <rect x="60" y="352" width="240" height="52" rx="8" stroke-width="0.5" class="purple-fill"/>
   <text class="th purple-th" x="180" y="372" text-anchor="middle" dominant-baseline="central">gesture_logic.py</text>
   <text class="ts purple-ts" x="180" y="390" text-anchor="middle" dominant-baseline="central">fingers_to_cmd() — sum → F/B/L/R/O/X</text>
-  <line x1="180" y1="404" x2="180" y2="426" class="arr" marker-end="url(#arrow)" stroke="#888"/>
+  <line x1="180" y1="404" x2="180" y2="426" class="arr" marker-end="url(#arrow)" stroke="#888780"/>
 
   <!-- gesture_stability.py -->
   <rect x="60" y="426" width="240" height="52" rx="8" stroke-width="0.5" class="purple-fill"/>
   <text class="th purple-th" x="180" y="446" text-anchor="middle" dominant-baseline="central">gesture_stability.py</text>
   <text class="ts purple-ts" x="180" y="464" text-anchor="middle" dominant-baseline="central">6-frame debounce — confirmed cmd</text>
-  <line x1="180" y1="478" x2="180" y2="500" class="arr" marker-end="url(#arrow)" stroke="#888"/>
+  <line x1="180" y1="478" x2="180" y2="500" class="arr" marker-end="url(#arrow)" stroke="#888780"/>
 
   <!-- serial_comm.py -->
   <rect x="60" y="500" width="240" height="52" rx="8" stroke-width="0.5" class="coral-fill"/>
@@ -81,59 +98,59 @@
   <text class="ts gray-ts" x="244" y="694" text-anchor="middle" dominant-baseline="central">Rotating log file</text>
 
   <!-- BT arrow -->
-  <line x1="300" y1="526" x2="378" y2="526" fill="none" stroke="#888" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <line x1="300" y1="526" x2="378" y2="526" fill="none" stroke="#993c1d" stroke-width="1.2" marker-end="url(#arrow)"/>
   <text class="ts coral-ts" x="339" y="518" text-anchor="middle">Bluetooth byte</text>
 
   <!-- HC-05 -->
   <rect x="380" y="500" width="240" height="52" rx="8" stroke-width="0.5" class="coral-fill"/>
   <text class="th coral-th" x="500" y="520" text-anchor="middle" dominant-baseline="central">HC-05 (SoftwareSerial D10/D11)</text>
   <text class="ts coral-ts" x="500" y="538" text-anchor="middle" dominant-baseline="central">BT primary | USB Serial fallback</text>
-  <line x1="500" y1="552" x2="500" y2="574" class="arr" marker-end="url(#arrow)" stroke="#888"/>
+  <line x1="500" y1="552" x2="500" y2="574" class="arr" marker-end="url(#arrow)" stroke="#888780"/>
 
-  <!-- Command decoder — two subtitle lines with commas -->
+  <!-- Command decoder -->
   <rect x="380" y="574" width="240" height="64" rx="8" stroke-width="0.5" class="coral-fill"/>
   <text class="th coral-th" x="500" y="591" text-anchor="middle" dominant-baseline="central">Command decoder</text>
   <text class="ts coral-ts" x="500" y="609" text-anchor="middle" dominant-baseline="central">70=F, 66=B, 76=L, 82=R,</text>
   <text class="ts coral-ts" x="500" y="625" text-anchor="middle" dominant-baseline="central">79=O, 88=X, 83=S</text>
 
+  <!-- pid_setpoint: routes left outside command decoder, straight down, into PID left -->
+  <path d="M 382 638 L 362 638 L 362 808 L 378 808"
+        fill="none" stroke="#993c1d" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text class="ts coral-ts" x="354" y="723" text-anchor="middle" dominant-baseline="central"
+        transform="rotate(-90 354 723)">pid_setpoint</text>
+
   <!-- MPU-6050 -->
   <rect x="380" y="660" width="112" height="60" rx="8" stroke-width="0.5" class="blue-fill"/>
-  <text class="th blue-th" x="436" y="678" text-anchor="middle" dominant-baseline="central">MPU-6050 (I2C)</text>
-  <text class="ts blue-ts" x="436" y="696" text-anchor="middle" dominant-baseline="central">Accel + gyro raw</text>
-  <text class="ts blue-ts" x="436" y="710" text-anchor="middle" dominant-baseline="central">0x3F / 0x43</text>
+  <text class="th blue-th" x="436" y="680" text-anchor="middle" dominant-baseline="central">MPU-6050 (I2C)</text>
+  <text class="ts blue-ts" x="436" y="698" text-anchor="middle" dominant-baseline="central">Accel + gyro raw</text>
+  <text class="ts blue-ts" x="436" y="712" text-anchor="middle" dominant-baseline="central">0x3F / 0x43</text>
 
   <!-- Comp filter -->
   <rect x="508" y="660" width="112" height="60" rx="8" stroke-width="0.5" class="blue-fill"/>
-  <text class="th blue-th" x="564" y="678" text-anchor="middle" dominant-baseline="central">Comp. filter</text>
-  <text class="ts blue-ts" x="564" y="696" text-anchor="middle" dominant-baseline="central">99.96% gyro</text>
-  <text class="ts blue-ts" x="564" y="710" text-anchor="middle" dominant-baseline="central">0.04% accel</text>
+  <text class="th blue-th" x="564" y="680" text-anchor="middle" dominant-baseline="central">Comp. filter</text>
+  <text class="ts blue-ts" x="564" y="698" text-anchor="middle" dominant-baseline="central">99.96% gyro</text>
+  <text class="ts blue-ts" x="564" y="712" text-anchor="middle" dominant-baseline="central">0.04% accel</text>
 
   <!-- MPU-6050 → Comp filter -->
-  <line x1="492" y1="690" x2="506" y2="690" fill="none" stroke="#888" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <line x1="492" y1="690" x2="506" y2="690" fill="none" stroke="#185fa5" stroke-width="1.2" marker-end="url(#arrow)"/>
 
   <!-- Comp filter → PID (straight down) -->
-  <line x1="564" y1="720" x2="564" y2="760" fill="none" stroke="#888" stroke-width="1.2" marker-end="url(#arrow)"/>
-
-  <!-- pid_setpoint: left outside edge of arduino column -->
-  <path d="M 382 638 L 362 638 L 362 790 L 378 790"
-        fill="none" stroke="#888" stroke-width="1.2" marker-end="url(#arrow)"/>
-  <text class="ts gray-ts" x="354" y="714" text-anchor="middle" dominant-baseline="central"
-        transform="rotate(-90 354 714)">pid_setpoint</text>
+  <line x1="564" y1="720" x2="564" y2="760" fill="none" stroke="#185fa5" stroke-width="1.2" marker-end="url(#arrow)"/>
 
   <!-- PID controller -->
   <rect x="380" y="760" width="240" height="60" rx="8" stroke-width="0.5" class="blue-fill"/>
-  <text class="th blue-th" x="500" y="778" text-anchor="middle" dominant-baseline="central">PID controller</text>
-  <text class="ts blue-ts" x="500" y="796" text-anchor="middle" dominant-baseline="central">P+I+D — 4 ms loop (250 Hz)</text>
-  <text class="ts blue-ts" x="500" y="810" text-anchor="middle" dominant-baseline="central">±40° cutoff | diff ramp | i-bleed</text>
-  <line x1="500" y1="820" x2="500" y2="842" fill="none" stroke="#888" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text class="th blue-th" x="500" y="780" text-anchor="middle" dominant-baseline="central">PID controller</text>
+  <text class="ts blue-ts" x="500" y="798" text-anchor="middle" dominant-baseline="central">P+I+D — 4 ms loop (250 Hz)</text>
+  <text class="ts blue-ts" x="500" y="812" text-anchor="middle" dominant-baseline="central">±40° cutoff | diff ramp | i-bleed</text>
+  <line x1="500" y1="820" x2="500" y2="842" fill="none" stroke="#888780" stroke-width="1.2" marker-end="url(#arrow)"/>
 
   <!-- NEMA-17 steppers -->
-  <rect x="380" y="842" width="240" height="52" rx="8" stroke-width="0.5" class="teal-fill"/>
-  <text class="th teal-th" x="500" y="862" text-anchor="middle" dominant-baseline="central">NEMA-17 steppers × 2 (DRV8825)</text>
-  <text class="ts teal-ts" x="500" y="880" text-anchor="middle" dominant-baseline="central">TIMER2 ISR — D2/D3 STEP, D5/D6 DIR</text>
+  <rect x="380" y="830" width="240" height="52" rx="8" stroke-width="0.5" class="teal-fill"/>
+  <text class="th teal-th" x="500" y="850" text-anchor="middle" dominant-baseline="central">NEMA-17 steppers × 2 (DRV8825)</text>
+  <text class="ts teal-ts" x="500" y="868" text-anchor="middle" dominant-baseline="central">TIMER2 ISR — D2/D3 STEP, D5/D6 DIR</text>
 
   <!-- Legend -->
-  <rect x="44" y="756" width="270" height="122" rx="8" fill="none" stroke="#bbb" stroke-width="0.5"/>
+  <rect x="44" y="756" width="270" height="122" rx="8" fill="none" stroke="#d3d1c7" stroke-width="0.5"/>
   <rect x="56" y="770" width="10" height="10" rx="2" class="teal-fill"   stroke-width="0.5"/>
   <text class="ts gray-ts" x="72" y="779">I/O hardware</text>
   <rect x="56" y="789" width="10" height="10" rx="2" class="purple-fill" stroke-width="0.5"/>
@@ -144,4 +161,6 @@
   <text class="ts gray-ts" x="72" y="836">Balance control</text>
   <rect x="56" y="846" width="10" height="10" rx="2" class="gray-fill"   stroke-width="0.5"/>
   <text class="ts gray-ts" x="72" y="855">Support / config</text>
+  </g>
+  </g>
 </svg>
