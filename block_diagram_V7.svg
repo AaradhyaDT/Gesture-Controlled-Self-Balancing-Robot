@@ -108,35 +108,41 @@
   <line x1="500" y1="552" x2="500" y2="574" class="arr" marker-end="url(#arrow)" stroke="#888780"/>
 
   <!-- Command decoder -->
-  <rect x="380" y="574" width="240" height="52" rx="8" stroke-width="0.5" class="coral-fill"/>
-  <text class="th coral-th" x="500" y="594" text-anchor="middle" dominant-baseline="central">Command decoder</text>
-  <text class="ts coral-ts" x="500" y="612" text-anchor="middle" dominant-baseline="central">70=F, 66=B, 76=L, 82=R, 79=O, 88=X, 83=S</text>
-  <line x1="500" y1="626" x2="500" y2="648" class="arr" marker-end="url(#arrow)" stroke="#888780"/>
+  <rect x="380" y="574" width="240" height="64" rx="8" stroke-width="0.5" class="coral-fill"/>
+  <text class="th coral-th" x="500" y="591" text-anchor="middle" dominant-baseline="central">Command decoder</text>
+  <text class="ts coral-ts" x="500" y="609" text-anchor="middle" dominant-baseline="central">70=F, 66=B, 76=L, 82=R,</text>
+  <text class="ts coral-ts" x="500" y="625" text-anchor="middle" dominant-baseline="central">79=O, 88=X, 83=S</text>
+
+  <!-- pid_setpoint: routes left outside command decoder, straight down, into PID left -->
+  <path d="M 382 638 L 362 638 L 362 808 L 378 808"
+        fill="none" stroke="#993c1d" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text class="ts coral-ts" x="354" y="723" text-anchor="middle" dominant-baseline="central"
+        transform="rotate(-90 354 723)">pid_setpoint</text>
 
   <!-- MPU-6050 -->
-  <rect x="380" y="648" width="112" height="60" rx="8" stroke-width="0.5" class="blue-fill"/>
-  <text class="th blue-th" x="436" y="668" text-anchor="middle" dominant-baseline="central">MPU-6050 (I2C)</text>
-  <text class="ts blue-ts" x="436" y="686" text-anchor="middle" dominant-baseline="central">Accel + gyro raw</text>
-  <text class="ts blue-ts" x="436" y="700" text-anchor="middle" dominant-baseline="central">0x3F / 0x43</text>
+  <rect x="380" y="660" width="112" height="60" rx="8" stroke-width="0.5" class="blue-fill"/>
+  <text class="th blue-th" x="436" y="680" text-anchor="middle" dominant-baseline="central">MPU-6050 (I2C)</text>
+  <text class="ts blue-ts" x="436" y="698" text-anchor="middle" dominant-baseline="central">Accel + gyro raw</text>
+  <text class="ts blue-ts" x="436" y="712" text-anchor="middle" dominant-baseline="central">0x3F / 0x43</text>
 
   <!-- Comp filter -->
-  <rect x="508" y="648" width="112" height="60" rx="8" stroke-width="0.5" class="blue-fill"/>
-  <text class="th blue-th" x="564" y="668" text-anchor="middle" dominant-baseline="central">Comp. filter</text>
-  <text class="ts blue-ts" x="564" y="686" text-anchor="middle" dominant-baseline="central">99.96% gyro</text>
-  <text class="ts blue-ts" x="564" y="700" text-anchor="middle" dominant-baseline="central">0.04% accel</text>
+  <rect x="508" y="660" width="112" height="60" rx="8" stroke-width="0.5" class="blue-fill"/>
+  <text class="th blue-th" x="564" y="680" text-anchor="middle" dominant-baseline="central">Comp. filter</text>
+  <text class="ts blue-ts" x="564" y="698" text-anchor="middle" dominant-baseline="central">99.96% gyro</text>
+  <text class="ts blue-ts" x="564" y="712" text-anchor="middle" dominant-baseline="central">0.04% accel</text>
 
-  <!-- Merge to PID -->
-  <line x1="436" y1="708" x2="436" y2="728" fill="none" stroke="#888780" stroke-width="0.5"/>
-  <line x1="564" y1="708" x2="564" y2="728" fill="none" stroke="#888780" stroke-width="0.5"/>
-  <line x1="436" y1="728" x2="564" y2="728" fill="none" stroke="#888780" stroke-width="0.5"/>
-  <line x1="500" y1="728" x2="500" y2="748" fill="none" stroke="#888780" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <!-- MPU-6050 → Comp filter -->
+  <line x1="492" y1="690" x2="506" y2="690" fill="none" stroke="#185fa5" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+  <!-- Comp filter → PID (straight down) -->
+  <line x1="564" y1="720" x2="564" y2="760" fill="none" stroke="#185fa5" stroke-width="1.2" marker-end="url(#arrow)"/>
 
   <!-- PID controller -->
-  <rect x="380" y="748" width="240" height="60" rx="8" stroke-width="0.5" class="blue-fill"/>
-  <text class="th blue-th" x="500" y="768" text-anchor="middle" dominant-baseline="central">PID controller</text>
-  <text class="ts blue-ts" x="500" y="786" text-anchor="middle" dominant-baseline="central">P+I+D — 4 ms loop (250 Hz)</text>
-  <text class="ts blue-ts" x="500" y="800" text-anchor="middle" dominant-baseline="central">±40° cutoff | diff ramp | i-bleed</text>
-  <line x1="500" y1="808" x2="500" y2="830" fill="none" stroke="#888780" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <rect x="380" y="760" width="240" height="60" rx="8" stroke-width="0.5" class="blue-fill"/>
+  <text class="th blue-th" x="500" y="780" text-anchor="middle" dominant-baseline="central">PID controller</text>
+  <text class="ts blue-ts" x="500" y="798" text-anchor="middle" dominant-baseline="central">P+I+D — 4 ms loop (250 Hz)</text>
+  <text class="ts blue-ts" x="500" y="812" text-anchor="middle" dominant-baseline="central">±40° cutoff | diff ramp | i-bleed</text>
+  <line x1="500" y1="820" x2="500" y2="842" fill="none" stroke="#888780" stroke-width="1.2" marker-end="url(#arrow)"/>
 
   <!-- NEMA-17 steppers -->
   <rect x="380" y="830" width="240" height="52" rx="8" stroke-width="0.5" class="teal-fill"/>
