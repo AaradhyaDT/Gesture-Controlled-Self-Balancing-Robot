@@ -1,6 +1,6 @@
-# serial_comm.py — V6.6
+# serial_comm.py — V7
 #
-# Changes from V6.5:
+# Changes from V6.5 (for V7):
 #   [V6.6-3] Retry loop added before try_open() for the configured BT port.
 #             The HC-05 outgoing SPP port (e.g. COM4) only appears in Windows
 #             while the device is powered ON and the pairing is active.
@@ -18,6 +18,7 @@ import serial
 import serial.tools.list_ports
 import time
 import logging
+from typing import Any, Dict, Optional
 
 
 class SerialComm:
@@ -26,7 +27,7 @@ class SerialComm:
         self.ser           = None
         self.use_bluetooth = use_bluetooth
 
-    def connect(self, config=None):
+    def connect(self, config: Optional[Dict[str, Any]] = None) -> None:
         """Connect to the Arduino serial or Bluetooth port.
 
         Set bluetooth.port in config.json to your outgoing HC-05 COM port
@@ -60,11 +61,11 @@ class SerialComm:
                 self.ser = None
                 return False
 
-        if port:
+        if isinstance(port, str) and port:
             # [V6.6-3] BT SPP outgoing ports only exist while HC-05 is ON.
             # Poll until the port appears before attempting to open it.
             MAX_RETRIES = 3
-            RETRY_DELAY = 1.0
+            RETRY_DELAY = 2.0
             for attempt in range(MAX_RETRIES):
                 available = [p.device for p in serial.tools.list_ports.comports()]
                 if port in available:
@@ -117,7 +118,7 @@ class SerialComm:
         """
         Send a single raw integer byte to the Arduino.
 
-        V6.5/V6.6 command bytes:
+        Command byte mapping (same as V6.5/V6.6):
             70=Forward  66=Backward  76=Left  82=Right
             79=CW spin  88=CCW spin  83=Stop
         """
@@ -132,7 +133,7 @@ class SerialComm:
 
     def send(self, packet: str):
         """LEGACY STUB — use send_byte() instead."""
-        self.logger.warning("serial_comm.send() called — use send_byte() for V6.6")
+        self.logger.warning("serial_comm.send() called — use send_byte() for V7")
         if not self.ser or not self.ser.is_open:
             return
         try:

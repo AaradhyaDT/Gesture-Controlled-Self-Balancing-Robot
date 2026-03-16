@@ -1,6 +1,6 @@
 # dashboard.py — V7
 #
-# Changes from V6.5:
+# Changes from V6.5 (for V7):
 #   [V7-1] Speed field removed — speed control dropped entirely.
 #   [V7-2] No longer filters fields by hand side (Left/Right).
 #           Displays Fingers, ML, and CMD for whichever hand is active.

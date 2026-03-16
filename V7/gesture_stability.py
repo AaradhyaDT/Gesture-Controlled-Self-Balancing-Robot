@@ -1,6 +1,6 @@
-# gesture_stability.py — V6.6
+# gesture_stability.py — V7
 #
-# Changes from V6.5:
+# Changes from V6.5 (for V7):
 #   [V6.6-4] update() now always returns self.confirmed (last stable command,
 #             default "S") instead of returning None while the buffer fills.
 #             This eliminates the silent-drop bug: previously, if a gesture

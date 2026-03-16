@@ -1,6 +1,6 @@
 # hand_detector.py — V7
 #
-# Changes from V6.5:
+# Changes from V6.5 (for V7):
 #   [V7-1] max_num_hands reduced from 2 to 1.
 #           Only one hand is ever needed for commands — detecting a second
 #           hand was wasted work. MediaPipe now stops searching after the

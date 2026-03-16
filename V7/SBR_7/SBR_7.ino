@@ -77,7 +77,7 @@ float max_target_speed = 1500;
 // -------------------------------------------------------
 // Turning / spin target speeds (differential magnitude)
 // Raise in steps of 50 once stable. Ceiling ~600 / ~900.
-// -------------------------------------------------------
+// -------------------------------------------------------qq
 float turning_speed = 400;
 float spin_speed    = 600;
 
@@ -176,7 +176,7 @@ void setup() {
   gyro_yaw_calibration_value   /= 500;
 
   loop_timer = micros() + 4000;
-  Serial.println("SBR V6.9 Ready — differential ramp fix applied");
+  Serial.println("SBR V7 Ready — differential ramp fix applied");
 }
 
 

@@ -1,4 +1,4 @@
-# camera_config.py — V6.5 (unchanged in V6.6)
+# camera_config.py — V7 (unchanged from V6.5)
 
 import cv2
 import json

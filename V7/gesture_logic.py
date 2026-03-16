@@ -1,4 +1,4 @@
-# gesture_logic.py — V6.5 (unchanged in V6.6)
+# gesture_logic.py — V7 (unchanged from V6.5)
 #
 # fingers_to_cmd() replaces gesture_to_cmd() from V6.4.
 # Command is now derived purely from the sum of the finger array,

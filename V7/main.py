@@ -1,6 +1,6 @@
 # main.py — V7
 #
-# Changes from V6.6:
+# Changes from V6.6 (for V7):
 #   [V7-1] Both hands map to commands. Speed display removed.
 #   [V7-2] max_num_hands=1 in HandDetector — first detected hand only.
 #   [V7-3] Dashboard shows Hand, Fingers, ML, CMD. No Speed field.
@@ -40,7 +40,7 @@ import cv2
 import json
 import warnings
 import os
-import re
+import re   
 
 warnings.filterwarnings("ignore", category=UserWarning, module="google.protobuf")
 

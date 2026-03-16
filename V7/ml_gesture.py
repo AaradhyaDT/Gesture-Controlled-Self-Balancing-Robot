@@ -1,9 +1,9 @@
-# ml_gesture.py — V6.6
+# ml_gesture.py — V7
 #
 # get_fingers() is a public method called directly by main.py.
 # classify() is called separately for dashboard display only.
 #
-# Changes from V6.5:
+# Changes from V6.5 (for V7):
 #   [V6.6-5] Thumb detection rewritten. The old distance-based check
 #             (dist(wrist, tip) > dist(wrist, mcp)) incorrectly reports
 #             the thumb as extended on a closed fist because the tip is
