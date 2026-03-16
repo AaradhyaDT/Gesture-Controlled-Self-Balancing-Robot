@@ -63,7 +63,7 @@ SoftwareSerial BT(10, 11);
 // MPU-6050
 // -------------------------------------------------------
 int gyro_address          = 0x68;
-int acc_calibration_value = -6277;
+int acc_calibration_value = -6249;
 
 // -------------------------------------------------------
 // PID Gains
