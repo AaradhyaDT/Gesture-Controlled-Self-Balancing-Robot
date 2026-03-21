@@ -8,7 +8,7 @@
     "enabled": true,
     "baud": 9600,
     "name": "HC-05",
-    "port": "COM3"
+    "port": "COM4"
   },
 
   "camera": {

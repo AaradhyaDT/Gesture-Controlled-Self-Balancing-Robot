@@ -59,15 +59,15 @@ logger = get_logger()
 CMD_BYTES = {
     "F": 70,   # Forward    — 0 fingers
     "B": 66,   # Backward   — 1 finger
-    "L": 82,   # Turn Left  — 2 fingers
-    "R": 76,   # Turn Right — 3 fingers
-    "O": 79,   # Rotate CW  — 4 fingers
+    "L": 76,   # Turn Left  — 2 fingers
+    "R": 82,   # Turn Right — 3 fingers
+    "O": 79,   # Rotate CW  — 4 fintgers
     "X": 88,   # Rotate CCW — 5 fingers
     "S": 83,   # E-Stop     — no hand
 }
 
 # Opposite command for momentum compensation
-OPPOSITE = {"F": "B", "B": "F"}
+OPPOSITE = {"F": "B", "B": "F"}          
 
 # Motion type groups
 MOTION_GROUP = {

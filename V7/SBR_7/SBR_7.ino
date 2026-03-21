@@ -63,14 +63,14 @@ SoftwareSerial BT(10, 11);
 // MPU-6050
 // -------------------------------------------------------
 int gyro_address          = 0x68;
-int acc_calibration_value = -6249;
+int acc_calibration_value = -9090;
 
 // -------------------------------------------------------
 // PID Gains
 // -------------------------------------------------------
 float pid_p_gain       = 16.4832;
-float pid_i_gain       = 0.8;
-float pid_d_gain       = 45;
+float pid_i_gain       = 0.75;
+float pid_d_gain       = 60;
 
 float max_target_speed = 1500;
 
@@ -297,12 +297,12 @@ void loop() {
   // TURN LEFT — byte 76
   // Positive differential: right motor faster, left motor slower → turns left
   if (received_byte == 76) {
-    target_differential = turning_speed;
+    target_differential = -turning_speed;
   }
 
   // TURN RIGHT — byte 82
   if (received_byte == 82) {
-    target_differential = -turning_speed;
+    target_differential = turning_speed;
   }
 
   // ROTATE CLOCKWISE — byte 79
