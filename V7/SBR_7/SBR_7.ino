@@ -52,7 +52,7 @@
  */
 
 #include <Wire.h>
-#include <SoftwareSerial.h>
+#include <SoftwareSerial.h>   
 
 // -------------------------------------------------------
 // HC-05 on CNC Shield V3 free pins D10(RX), D11(TX)
@@ -63,14 +63,14 @@ SoftwareSerial BT(10, 11);
 // MPU-6050
 // -------------------------------------------------------
 int gyro_address          = 0x68;
-int acc_calibration_value = -9090;
+int acc_calibration_value = -8923;
 
 // -------------------------------------------------------
 // PID Gains
 // -------------------------------------------------------
 float pid_p_gain       = 16.4832;
-float pid_i_gain       = 0.75;
-float pid_d_gain       = 60;
+float pid_i_gain       = 0.8;
+float pid_d_gain       = 45;
 
 float max_target_speed = 1500;
 
