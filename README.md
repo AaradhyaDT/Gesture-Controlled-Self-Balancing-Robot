@@ -4,6 +4,8 @@ This repository contains the code, documentation, and firmware for a
 gesture‑controlled self‑balancing robot (SBR). The project has progressed
 through multiple numbered versions; the current stable release is **V7**.
 
+> Final update: the repository has been refreshed for the V7 stable release, with updated documentation, testing guidance, and a finalized project layout.
+
 ## Version History
 
 | Version | Python app | Arduino firmware | Key change |

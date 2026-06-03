@@ -54,3 +54,4 @@ config.json  # if you don't want to commit serial ports or personal settings
 # ----------------------------
 *.tmp
 *.temp
+.aider*

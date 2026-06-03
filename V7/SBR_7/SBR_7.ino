@@ -136,7 +136,7 @@ void setup() {
   TCCR2B = 0;
   TIMSK2 |= (1 << OCIE2A);
   TCCR2B |= (1 << CS21);
-  OCR2A   = 39;
+  zzz2A   = 39;
   TCCR2A |= (1 << WGM21);
 
   Wire.beginTransmission(gyro_address);
