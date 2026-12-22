@@ -1,5 +1,9 @@
 # Gesture-Controlled Self-Balancing Robot
 
+<img src="docs/demo.gif" width="440" alt="Hardware demo: a raised hand signals to a laptop camera while the two-wheeled robot drives across a classroom floor and turns">
+
+Hand gestures, read by a laptop camera, drive and turn the robot. [Watch the full video](https://aaradhyadt.github.io/assets/videos/GCSBR_working_demo.mp4).
+
 This repository contains the code, documentation, and firmware for a
 gesture‑controlled self‑balancing robot (SBR). The project has progressed
 through multiple numbered versions; the current stable release is **V7**.
