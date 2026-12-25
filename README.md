@@ -1,5 +1,7 @@
 # Gesture-Controlled Self-Balancing Robot
 
+<img src="docs/logo.svg" alt="Gesture-Controlled-Self-Balancing-Robot logo" width="120">
+
 <p align="center">
   <img src="docs/demo.gif" width="440" alt="Hardware demo: a raised hand signals to a laptop camera while the two-wheeled robot drives across a classroom floor and turns"><br>
   Hand gestures, read by a laptop camera, drive and turn the robot. <a href="https://aaradhyadt.github.io/assets/videos/GCSBR_working_demo.mp4">Watch the full video</a>.
