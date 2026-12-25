@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" role="img" aria-label="Gesture-Controlled Self-Balancing Robot"><title>Gesture-Controlled Self-Balancing Robot</title>
+<style>@media (prefers-reduced-motion: no-preference){.roll{animation:roll 4.8s ease-in-out infinite}.lean{transform-origin:50px 72px;animation:lean 4.8s ease-in-out infinite}.spin{transform-origin:50px 72px;animation:spin 4.8s ease-in-out infinite}}
+@keyframes roll{0%,100%{transform:translateX(0)}10%{transform:translateX(9px)}22%{transform:translateX(-7px)}34%{transform:translateX(5px)}46%{transform:translateX(-4px)}58%{transform:translateX(3px)}70%{transform:translateX(-2.5px)}82%{transform:translateX(2px)}92%{transform:translateX(-1px)}}
+@keyframes lean{0%,100%{transform:rotate(-1.5deg)}10%{transform:rotate(11deg)}22%{transform:rotate(-10deg)}34%{transform:rotate(7deg)}46%{transform:rotate(-5deg)}58%{transform:rotate(4deg)}70%{transform:rotate(-3deg)}82%{transform:rotate(2.5deg)}92%{transform:rotate(-2deg)}}
+@keyframes spin{0%,100%{transform:rotate(0)}10%{transform:rotate(37deg)}22%{transform:rotate(-29deg)}34%{transform:rotate(20deg)}46%{transform:rotate(-16deg)}58%{transform:rotate(12deg)}70%{transform:rotate(-10deg)}82%{transform:rotate(8deg)}92%{transform:rotate(-4deg)}}</style>
+<rect x="1.5" y="1.5" width="97" height="97" rx="22" fill="#0f172a" stroke="#334155" stroke-width="3"/>
+<path d="M18 87.5H82" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+<g class="roll"><g class="lean"><path d="M41 24V70M59 24V70" stroke="#e2e8f0" stroke-width="4"/><path d="M34 22H66M34 40H66M34 58H66" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/><rect x="44" y="27" width="12" height="8" rx="2" fill="#34d399"/></g>
+<g class="spin"><circle cx="50" cy="72" r="14" fill="#0f172a" stroke="#34d399" stroke-width="5"/><path d="M50 61V83M39 72H61" stroke="#34d399" stroke-width="3"/><circle cx="50" cy="72" r="3.5" fill="#e2e8f0"/></g></g>
+</svg>
